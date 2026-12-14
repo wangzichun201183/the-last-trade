@@ -42,3 +42,9 @@ Interaction inspiration: Nicky Case's [The Evolution of Trust](https://ncase.me/
 Fonts are subsets of LXGW WenKai under the SIL Open Font License 1.1; see `fonts/OFL.txt` and `fonts/NOTICE.txt`. Artwork is retained from the supplied project materials. No additional license for project code or artwork is granted by this README.
 
 GitHub Pages export prepared on 2026-12-14 from the existing published website source.
+
+## Experience update · 2026-12-14
+
+The required story now contains one purchase, one controlled price comparison, and a final choice. Enforcement, the bounded high-demand scenario, stopping purchases and real-world evidence are optional. Preview never changes wildlife; settings stay locked during a run. Model assumptions are distinguished from empirical sources.
+
+Real user testing is pending. [Bilingual five-person test kit](https://wangzichun201183.github.io/the-last-trade/user-test.html) · [Blank anonymous results sheet](./user-test-results.csv). Automated checks do not substitute for participant feedback.

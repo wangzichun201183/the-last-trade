@@ -1,8 +1,4 @@
-/* Simplified Chinese copy for the static bilingual build. */
-(function(){
-  'use strict';
-  window.TradeI18n = window.TradeI18n || {};
-  window.TradeI18n.zh = Object.freeze({
+(function(){'use strict';window.TradeI18n=window.TradeI18n||{};window.TradeI18n.zh=Object.freeze({
   "Trace a gift back to the wild. A playable story about how demand fuels poaching.": "追溯一份礼物的来源，看看购买如何推动偷猎。一个可以亲手体验的野生动物保护故事。",
   "The Last Trade": "最后一笔交易",
   "See how a purchase can cost a life in the wild.": "看见一笔购买，如何让野外少一个生命。",
@@ -110,7 +106,7 @@
   "Trade can stop.": "交易可以停，",
   "Recovery takes time.": "恢复需要时间。",
   "The survivors have a chance to recover. It takes time.": "留下来的有机会慢慢恢复，但需要时间。",
-  "Real-world evidence": "真实记录",
+  "Real-world evidence": "现实证据",
   "Recovery takes time": "恢复需要时间",
   "White rhinos are pregnant for about 16 months and usually have one calf at a time": "白犀牛妊娠约 16 个月，通常每胎一头幼崽",
   "months": "个月",
@@ -171,6 +167,30 @@
   "Each offer trial starts with a population of 40 and runs for six rounds. Dragging previews the money pool, poachers and interceptions for one round without changing the population or saved results. Releasing the slider keeps the preview; click Run to start the six-round experiment. Keyboard users can adjust with arrow keys and press Enter to run. The setting stays fixed and the slider is disabled until the run finishes. Enforcement comparisons keep the offer fixed and change only enforcement. An earlier six-round run serves as the baseline if its offer stayed positive and constant and enforcement stayed at zero. Otherwise, first run a baseline with the offer fixed at 500 and enforcement locked at 0; then adjust enforcement. After both trials, their settings, remaining lives and difference appear together once in the center, then fade out, leaving the available actions. Matching outcomes are valid results; another trial is optional.": "每次出价实验都从 40 个生命开始，运行 6 轮。拖动时预览一轮的资金、捕猎者和拦截，不改变种群或已保存的结果。松开滑条后保留预览，点击运行才开始六轮模拟；键盘用户可用方向键调整，按回车运行。实验期间条件固定，滑条暂时不能调整。监管实验固定出价，只改变监管。若此前某次 6 轮实验的出价始终大于零且保持不变、监管始终为零，就沿用它作为基准；否则先运行出价固定为 500、监管锁定为 0 的基准，再调整监管。两次运行完成后，条件、剩余生命与差值在中央展示一次，随后淡出，只留下可用的操作。结果相同也是有效结果，重试是可选操作。",
   "“If buying continues” starts a separate population of 40, with willingness to pay and enforcement both fixed at 500. Money keeps arriving. Maximum enforcement blocks 85% of poachers; some still get through. The same slow reproduction rule continues during hunting. In this high-demand scenario, losses exceed births and the population declines. The ending follows the simulated population, rather than a preset extinction round. This is a teaching scenario, not a real population forecast or evidence that enforcement is useless. Going back restores the population, balance, and settings from the enforcement experiment to explore stopping purchases earlier. It does not revive the extinct population.": "「如果一直有人买」从另一组 40 个生命开始，愿付价格和监管都固定为 500，资金持续进入。最高监管拦下 85% 的偷猎者，仍有人漏过。捕猎期间也沿用相同的缓慢繁殖规则。在这个高需求情景中，损失超过新生，种群逐渐减少。结尾根据实际模拟数量触发，没有预设灭绝轮次。这是教学情景，不是现实种群预测，也不说明监管无用。返回时会恢复监管实验的生命数量、市场余额和条件，探索更早停止购买的另一条路径；不是让已经灭绝的种群复活。",
   "All experiments use the same slow reproduction rule, whether buying continues or stops. Each round, surviving pairs contribute a small amount toward new births; accumulated fractions carry forward. At least two animals must remain, and the population cannot exceed 40. Fewer survivors mean fewer opportunities for births. Newborns are added to the population while previous losses stay in the record. Zero or one survivor cannot generate a new population. Birth and hunting rates are teaching assumptions, not fitted biological rates, and rounds do not correspond to months or years. Stopping purchases removes new funding; it does not switch reproduction on or guarantee recovery.": "无论购买继续还是停止，所有实验都采用相同的缓慢繁殖规则。每轮，存活的配对为新生积累少量进度，小数部分保留到后续轮次。至少需要两个生命，种群总数不超过 40。存活者越少，新生机会也越少。幼体加入种群，过去的损失仍保留在记录中。灭绝或只剩一个生命时，不会凭空产生新的种群。繁殖与捕猎速率都是教学假设，未经生物学数据拟合，轮次不对应现实中的月份或年份。拒买切断新的资金，不是开启繁殖的开关，也不保证种群一定恢复。",
-  "“Experiment freely” is optional after the final choice. It starts with a separate population of 40. Both sliders take effect immediately, and there is no round limit. Setting the offer to zero stops new funding; existing money is spent or withdrawn under the same rules. Reproduction follows the same rule as the story experiments. “Start over” keeps the slider settings but clears the market and resets the population to 40. “Back to ending” completes only the current round and returns to the completed ending. Sandbox results do not replace the story’s saved ending.": "完成最后的选择后，可以选择进入「自由实验」。它从另一组 40 个生命开始，两个滑条实时生效，不限轮数。出价降到零时，不再有新钱进入；旧资金仍按相同规则支出或退出市场。繁殖规则与故事实验相同。「重新开始」保留滑条条件，清空市场，并重置为 40 个生命。「回到结尾」只完成当前轮，回到已完成的结尾。自由实验的结果不会替换故事保存的结局。"
-});
-})();
+  "“Experiment freely” is optional after the final choice. It starts with a separate population of 40. Both sliders take effect immediately, and there is no round limit. Setting the offer to zero stops new funding; existing money is spent or withdrawn under the same rules. Reproduction follows the same rule as the story experiments. “Start over” keeps the slider settings but clears the market and resets the population to 40. “Back to ending” completes only the current round and returns to the completed ending. Sandbox results do not replace the story’s saved ending.": "完成最后的选择后，可以选择进入「自由实验」。它从另一组 40 个生命开始，两个滑条实时生效，不限轮数。出价降到零时，不再有新钱进入；旧资金仍按相同规则支出或退出市场。繁殖规则与故事实验相同。「重新开始」保留滑条条件，清空市场，并重置为 40 个生命。「回到结尾」只完成当前轮，回到已完成的结尾。自由实验的结果不会替换故事保存的结局。",
+  "Make your choice": "做出你的选择",
+  "Refuse illegal wildlife products.": "拒绝购买非法野生动物制品。",
+  "Cut the financial incentive for poaching.": "切断推动偷猎的利益来源。",
+  "Explore further": "继续探索",
+  "Compare enforcement": "比较监管效果",
+  "High-demand scenario": "高需求情景",
+  "Watch buying stop": "看看停止购买后",
+  "Evidence and assumptions are different": "现实证据，不等于模型参数",
+  "Observed in the real world": "现实记录",
+  "Poaching records describe losses. Surveys describe reported intentions. Biology describes recovery limits.": "偷猎记录描述损失；调查描述受访者意愿；生物学资料描述恢复限制。",
+  "Chosen for this model": "模型假设",
+  "40 lives, six-round comparisons, an 85% interception ceiling and slow births are teaching choices, not estimates from those records.": "40 个生命、六轮对比、85% 拦截上限和缓慢繁殖都是教学设定，并非由上述记录估算得到。",
+  "These sources explain why the problem matters. They do not validate the simulation or predict how many animals a purchase will cost.": "这些资料说明问题为何重要，不能验证模拟，也不能预测一次购买会让多少动物消失。",
+  "Real records. Separate from the simulation.": "以下为现实资料，与模拟结果分开阅读。",
+  "15 selected Chinese cities; not nationally representative. Intent is not a count of purchases or animals saved.": "中国 15 个选定城市，不能代表全国。购买意愿不等于实际购买量或获救动物数。",
+  "Annual totals do not isolate the effect of demand reduction or enforcement.": "年度总量不能单独证明减少需求或监管的效果。",
+  "Blue squares are buyers, yellow triangles are poachers, and green pentagons represent wildlife. Money accumulates before a poacher sets out. Successful hunters return a product and receive payment. This visual sequence explains a financial incentive, not a literal trace of any real gift or a one-purchase-to-one-killing rule.": "蓝色方块是买家，黄色三角形是偷猎者，绿色五边形代表野外生命。资金先积累，偷猎者才出发；交回商品后才获得报酬。这个过程解释利益诱因，并非追踪现实中的某份礼物，也不是每次购买必然对应一次猎杀。",
+  "The optional high-demand scenario starts a separate population of 40 with offer and enforcement fixed at 500. It runs for at most 120 rounds, stopping earlier if no lives remain. Maximum enforcement means 85% intercepted under the chosen rule. With these assumptions, losses can exceed births. Changing interception, reproduction, funding or other assumptions can change the outcome. This is not a real population forecast or evidence that enforcement must fail.": "可选的高需求情景从另一组 40 个生命开始，出价和监管都固定为 500。最多运行 120 轮，生命归零则提前结束。所选规则将最高监管设为拦下 85%。在这些假设下，损失可能超过新生；改变拦截、繁殖、资金等假设，结果也可能改变。这不是现实种群预测，更不是监管必然失败的证据。",
+  "The optional stop-buying experiment keeps the current population and balance. If opened after extinction, it does not restore lost lives. No new funds enter; existing funds may still support hunts. When funding is insufficient, no new poachers depart. Stopping purchases does not return products already sold, revive lost wildlife, or guarantee recovery.": "可选的停止购买实验沿用当前生命数量和余额。若在灭绝后打开，不会复活已经失去的生命。新钱停止进入，旧资金仍可能支持捕猎；不足以支付时才不再有新的捕猎者出发。停止购买不会退回已售商品、复活生命，也不保证恢复。",
+  "Try it with a new visitor": "让第一次来的用户试一试",
+  "Usability testing is still pending. Use the task sheet and anonymous record below; no participant results have been collected or claimed.": "真实用户测试尚未完成。可使用下方任务单和匿名记录表；目前没有收集或声称任何参与者结果。",
+  "Open the five-person test kit": "打开五人测试任务单",
+  "Download blank results sheet": "下载空白结果表",
+  "The required story contains one purchase, one two-run price comparison, and a final choice. Further experiments and evidence are optional. Each comparison uses the same initial population, starting positions, rules and six-round duration; only the selected factor changes. Preview does not alter saved results. Both slider settings stay locked during a run.": "必经故事只有一次购买、一次由两组实验构成的价格对比，以及最后的选择。其他实验和证据可自由探索。每次对比使用相同初始生命数量、起始位置、规则和六轮时长，只改变所选因素。预览不改写已保存结果，运行中锁定滑条参数。",
+  "But it comes from a poached wild animal.": "但它来自一只遭到偷猎的野生动物。"
+});})();

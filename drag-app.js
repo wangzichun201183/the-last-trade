@@ -6,7 +6,7 @@
   const routes=['start','trade','rules','small','price','guard','pressure','demand','timing','lab','refuse','recovery','evidence','choice'];
   const pages=$$('.page'),guided=['small','price','guard','pressure','demand','timing'];
   const isComparison=key=>key==='price'||key==='guard';
-  const COMPARISON_ROUNDS=6;
+  const COMPARISON_ROUNDS=6, PRESSURE_ROUNDS=120;
   const comparisonSteps=rounds=>[...Array.from({length:rounds},()=>({type:'wave'})),{type:'compare'}];
   const hasLiveControls=key=>key==='small'||key==='lab'||isComparison(key);
   let state=R.initialState(),visualState=state,pageIndex=0,price=100,regulation=0,busy=false;
@@ -53,7 +53,7 @@
       }
       updateParameter({target:$('[data-parameter]',page)},true);
     });
-    actions.appendChild(run);$('.controls',page).after(actions);
+    const status=document.createElement('p');status.className='experiment-state';status.setAttribute('role','status');status.setAttribute('aria-live','polite');actions.appendChild(status);actions.appendChild(run);$('.controls',page).after(actions);
   }
   function syncSliderGuidance(){
     sliderGroups.forEach(({input,group,previewHint})=>{
@@ -316,8 +316,9 @@
     const run=$('[data-run-experiment]',page),home=finished?$('.page-navigation',page):$('.experiment-actions',page);
     if(run.parentNode!==home)home.appendChild(run);
     run.hidden=running;
+    const stage=$('.experiment-state',page);stage.hidden=finished;stage.textContent=running?T('Running · settings locked','模拟中 · 参数已锁定'):T('Preview · no lives change','预览中 · 不改变生命数量');
     run.classList.toggle('is-primary',!finished);
-    run.textContent=finished?T('Try again','再试一次'):baseline?T('Run without enforcement','先看无监管结果'):current.awaitingSecond||current.done?(route()==='price'?T('Compare these offers','比较两次出价'):T('Compare enforcement','比较监管效果')):T('Run this offer','运行当前出价');
+    run.textContent=finished?T('Try again','再试一次'):baseline?T('Run without enforcement','先看无监管结果'):current.awaitingSecond||current.done?(route()==='price'?T('Compare these offers','比较两次出价'):T('Compare enforcement','比较监管效果')):T('Try this offer','用这个价格试一次');
     page.dataset.resultPending=String(Boolean(finished&&current.conclusion&&!current.conclusion.read));
     page.dataset.nextAction=running?'watch':finished?'continue':baseline?'run':route()==='price'?'price':'regulation';
     if(running||current.preview){
@@ -327,7 +328,7 @@
       if(finished&&current.conclusion)showConclusion(note,current.conclusion);
       else if(baseline)narrate(note,T('First, run without enforcement.\nThen try stronger protection.','先看没有监管的结果，\n再增加监管作对比。'),'action');
       else if(current.awaitingSecond)narrate(note,route()==='guard'?T('Keep the offer. Move the blue slider.\nThen click Compare enforcement.','价格不变，拖动蓝色监管滑条。\n再点「比较监管效果」。'):T('Your first result is saved. Change the offer.\nThen click Compare these offers.','第一次已保存，拖动滑条换个出价。\n再点「比较两次出价」。'),'action',{detail:T('Both runs start with 40 lives and last 6 rounds.','两次都从 40 个生命开始，各运行 6 轮。')});
-      else narrate(note,T('Move the price slider.\nThen click Run this offer.','先拖动价格滑条，\n再点「运行当前出价」。'),'action');
+      else narrate(note,T('Move the price slider.\nThen click Try this offer.','先拖动价格滑条，\n再点「用这个价格试一次」。'),'action');
     }
     $$('[data-parameter]',page).forEach(input=>input.setAttribute('aria-describedby',current.preview?input.id+'-preview-hint':note.id));
   }
@@ -381,9 +382,9 @@
     const key=route(),scene=scenes[key];
     if(task.type==='pressure'){
       if(instant){
-        while(state.population>0){state=R.marketWave(state,500,500,turn++).state;recordHistory();}
+        while(state.population>0&&turn<PRESSURE_ROUNDS){state=R.marketWave(state,500,500,turn++).state;recordHistory();}
         current.cursor++;
-      }else if(state.population===0){current.cursor++;runGuideStep();}
+      }else if(state.population===0||turn>=PRESSURE_ROUNDS){current.cursor++;runGuideStep();}
       else{current.active=task;scene.playWave(turn++,{rapid:true});}
       return;
     }
@@ -451,9 +452,9 @@
       }
       if(key==='pressure'){
         $('[data-guide-result]',activePage()).hidden=true;
-        guideCopy(T('The end','最后'),T(`Round ${turn}: no lives remain.`,`第 ${turn} 轮：没有生命留下。`));
-        current.extinctionRead=false;
-        current.conclusion={id:++conclusionSerial,read:false,text:T('Enforcement slows the loss.\nDemand keeps it going.','监管减缓了损失。\n需求让捕猎继续。'),detail:T('In this model, protection is strong, but never complete.','在这个模型中，监管很强，却无法完全拦住捕猎。')};
+        guideCopy(T('Scenario result','情景结果'),T(`Round ${turn}: ${state.population} lives remain.`,`第 ${turn} 轮：剩下 ${state.population} 个生命。`));
+        current.extinctionRead=state.population>0;
+        current.conclusion={id:++conclusionSerial,read:false,lead:true,text:state.population===0?T('In this model, losses outpaced recovery.','在这个模型中，损失超过了恢复。'):T(`${state.population} lives remain after ${turn} rounds.`,`${turn} 轮后，仍有 ${state.population} 个生命。`),detail:T('This outcome depends on the assumed 85% interception limit and slow reproduction. It is not a prediction that enforcement must fail.','结果取决于拦截上限 85% 和缓慢繁殖的假设，并不意味着现实中的监管必然失败。')};
       }
       if(key==='demand')guideCopy(T('No buyers left','不再有人购买'),T('The hunt stops. The empty spaces remain.','捕猎停了，空位还在。'));
       if(key==='timing')guideCopy(T('Both stopped. Different outcomes.','都停止了，结果却不同。'),T('Same rules. Two rounds apart.','相同的规则，只差两轮。'));
@@ -491,7 +492,7 @@
   }
   function endingArt(){
     endingPopulation??=state.population;
-    window.EndingChoice?.mount({root:$('#ending-art'),population:endingPopulation,completed:endingCompleted,onChoose:()=>clearNarration(),onComplete:()=>{endingCompleted=true;$('#ending-title').textContent=T('A different gift','另一份礼物');if(route()==='choice')narrate($('.ending-main'),T('Don’t buy poached wildlife products.\nCut demand. Support protection.','不买偷猎制品。\n减少需求，支持保护。'),'beat');}});
+    window.EndingChoice?.mount({root:$('#ending-art'),population:endingPopulation,completed:endingCompleted,onChoose:()=>clearNarration(),onComplete:()=>{endingCompleted=true;$('#ending-title').textContent=T('A different gift','另一份礼物');if(route()==='choice')narrate($('.ending-main'),T('Refuse illegal wildlife products.\nCut the financial incentive for poaching.','拒绝购买非法野生动物制品。\n切断推动偷猎的利益来源。'),'beat',{lead:true,detail:T('Demand reduction works alongside enforcement, community livelihoods and habitat protection.','减少需求，需要与执法、社区生计和栖息地保护共同推进。')});}});
     $('#ending-title').textContent=endingCompleted?T('A different gift','另一份礼物'):T('One last choice','最后一个选择');
   }
   function navigatePage(index){
@@ -521,7 +522,8 @@
     const eligible=record=>{const settings=record?.settings?.flat();return settings?.length&&settings[0].price>0&&settings.every(item=>item.price===settings[0].price&&item.regulation===0);};
     const prior=next==='guard'&&previous==='price'&&guide?.done?[...guide.results].reverse().find(eligible):null;
     const baseline=prior?{state:copy(prior.state),settings:prior.settings.map(wave=>wave.map(item=>({...item}))),positions:guide.positions}:null;
-    refusalFromPressure=next==='refuse'&&previous==='pressure'&&Boolean(pressureOrigin);
+    // Optional experiments never revive an extinct population on navigation.
+    refusalFromPressure=false;
     transitioning=true;stopAuto();clearNarration(true);instantResult=false;refusalConclusion=null;tradeConclusionRead=false;queuedPage=null;paused=false;guide=null;quietTarget=null;
     window.EndingChoice?.destroy();
     Object.values(scenes).forEach(scene=>{scene.setActive(false);scene.cancel();});
@@ -529,6 +531,7 @@
     resetSliderGuidance();
     if(['start','trade'].includes(next))freshWorld();
     if(next==='lab'){freshWorld(labRestart?.price??100,labRestart?.regulation??0);labStarted=Boolean(labRestart);}
+    if(next==='choice'&&!endingCompleted&&state.population===0)endingPopulation=0;
     if(next==='start'){smallSettings={price:100,regulation:0};endingCompleted=false;endingPopulation=null;}
     if(next==='small')freshWorld(smallSettings.price,0);
     if(isComparison(next))freshWorld(price,next==='price'?0:regulation);
@@ -569,7 +572,7 @@
     if(isComparison(next))comparisonPrompt();
     if(next==='trade')narrate($('[data-origin-caption]'),T('Drag her coin\ninto the market.','把她手里的钱，\n拖进市场。'),'action');
     if(next==='lab')narrate($('[data-lab-caption]'),labRestart?T('Back to 40 lives.\nSame settings. A fresh start.','回到 40 个生命。\n参数不变，重新开始。'):T('A fresh start with 40 lives.\nDrag either coloured dot.','重新从 40 个生命开始。\n拖动彩色圆点，看看变化。'),labRestart?'beat':'action');
-    if(next==='pressure')narrate($('[data-pressure-caption]'),T('Maximum offer. Maximum enforcement.\nWhat if buying continues?','价格拉满，监管拉满。\n如果一直有人买呢？'),'beat',{detail:T('Up to 85% intercepted. Wildlife still reproduces slowly.','最多拦下 85% 的捕猎者，野外生命仍缓慢繁衍。')});
+    if(next==='pressure')narrate($('[data-pressure-caption]'),T('A what-if scenario, not a forecast.','这是一个假设情景，不是现实预测。'),'beat',{detail:T('Offer 500. Enforcement 500 means 85% intercepted in this model. Run for up to 120 rounds, or until no lives remain.','出价 500，监管 500 在模型中代表拦下 85%。最多运行 120 轮，或在生命归零时结束。')});
     if(next==='refuse')narrate($('[data-refusal-caption]'),refusalFromPressure?T(`Back to ${state.population} lives.\nThis time, the buyers stop.`,`回到还有 ${state.population} 个生命的时候。\n这一次，买家停止购买。`):T('What if the buyers stop?','如果买家停止购买呢？'),'beat',{detail:T('The remaining money can still fund a hunt. Watch it run out.','剩下的钱仍能吸引捕猎，看看钱耗尽后会怎样。')});
     if(next==='evidence')queueEvidenceReveal();
     scheduleAuto(guide?850:450);

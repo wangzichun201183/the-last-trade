@@ -313,3 +313,16 @@
 .morph-handdrawing{transition:opacity .28s ease,transform .35s ease;transform-origin:center}
 .is-parcel .morph-handdrawing{opacity:0;transform:scale(.65)}
 @media(prefers-reduced-motion:reduce){.morph-handdrawing{transition:none}}
+
+/* Clearly separate preview, locked experiments and optional depth. */
+.experiment-actions{flex-wrap:wrap;gap:8px}
+.experiment-state{flex-basis:100%;margin:0;text-align:center;font-size:clamp(18px,2vw,22px);font-weight:700;color:#815b18}
+.page[data-playback="running"] .experiment-state,.page[data-playback="paused"] .experiment-state{color:#24583e}
+.experiment-actions:has(>.experiment-run[hidden]){display:flex}
+.experiment-actions:has(>.experiment-state[hidden]){display:none}
+.explore-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;padding:24px 8px}
+.ending[data-ending-state="ready"]>.explore-more,.ending[data-ending-state="choosing"]>.explore-more{display:none}
+.evidence-boundary{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.evidence-boundary p{padding:18px;border:2px dashed #72816c;border-radius:11px}
+.evidence-context{max-width:740px;margin:12px auto 24px;color:#374c3d;font-size:clamp(18px,2vw,23px);line-height:1.6;text-align:center}
+@media(max-width:600px){.evidence-boundary{grid-template-columns:1fr;gap:0}.explore-actions{flex-direction:column}}
