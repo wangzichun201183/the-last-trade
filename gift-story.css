@@ -1,0 +1,31 @@
+.gift-cover{max-width:1100px}
+.gift-cover .cover-kicker{font-size:18px;color:var(--muted);margin:0 auto 14px}
+.gift-cover h1{font-size:clamp(40px,5vw,68px);letter-spacing:0;margin-bottom:10px}
+.gift-cover .cover-subtitle{font-size:23px;line-height:1.5;margin-bottom:0;color:#62665f}
+.gift-cover #hero-art{width:min(100%,820px);margin:4px auto 17px}
+.gift-cover #hero-art>svg{max-height:285px}
+.gift-cover .cover-meta{margin-top:15px}
+.first-trade .story-intro{min-height:99px}
+.first-trade [data-origin-caption]{font-size:21px;color:#62665f;min-height:1.6em}
+.first-trade .rule-chain{margin-top:10px}
+.principles-page .story-intro h2{font-size:clamp(30px,3.5vw,43px)}
+@media(prefers-reduced-motion:no-preference){
+ .gift-buyer{transform-origin:60px 117px;animation:gift-think 4.5s ease-in-out infinite}
+ .gift-choice-coin{transform-origin:24px 24px;animation:gift-coin 3.4s ease-in-out infinite}
+ .gift-on-display{transform-origin:60px 105px;animation:gift-promise 4.5s ease-in-out infinite}
+ .gift-spark{animation:gift-glint 4.5s ease-in-out infinite}
+}
+@keyframes gift-think{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg) translateY(-3px)}}
+@keyframes gift-coin{0%,100%{transform:rotate(-5deg)}50%{transform:translateY(-4px) rotate(8deg)}}
+@keyframes gift-promise{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(1deg) translateY(-2px)}}
+@keyframes gift-glint{0%,100%{opacity:.35}50%{opacity:1}}
+@media(max-width:600px){
+ .gift-cover .cover-kicker{font-size:16px;margin-bottom:12px}
+ .gift-cover .cover-subtitle{font-size:19px;max-width:300px}
+ .gift-cover h1{font-size:39px;line-height:1.35;max-width:330px}
+ .gift-cover #hero-art{width:calc(100% + 20px);margin:12px -10px 20px}
+ .gift-cover #hero-art>svg{min-height:175px}
+ .first-trade .story-intro{min-height:101px}
+ .first-trade [data-origin-caption]{font-size:18px}
+ .first-trade .story-intro h2 em{display:block}
+}

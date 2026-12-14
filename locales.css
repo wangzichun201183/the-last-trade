@@ -1,0 +1,10 @@
+.language-switch{display:flex;justify-content:center;align-items:center;gap:18px;margin:0 auto 20px;font-size:18px;line-height:1.5}
+.language-switch a{color:var(--ink);text-decoration:underline;text-underline-offset:4px;padding:6px 10px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;border-bottom:2px solid transparent}
+.language-switch a:hover{background:#f0f4ef;border-radius:5px}
+.language-switch a[aria-current="page"]{color:var(--blue);border-bottom-color:var(--blue)}
+.language-switch a:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
+html:lang(zh-CN) .scene-narration .narration-headline{line-height:1.45;word-break:normal}
+html:lang(zh-CN) .scene-narration .narration-detail{line-height:1.5}
+html:lang(zh-CN) .sources-content{line-height:1.85}
+html:lang(zh-CN) .control-label label{letter-spacing:.04em}
+@media(max-width:600px){.language-switch{margin-bottom:14px;font-size:17px}}

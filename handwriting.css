@@ -1,0 +1,5 @@
+/* Locally served handwriting for every label, number, and story beat. */
+@font-face{font-family:'Last Trade Hand';src:url('fonts/last-trade-hand-regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Last Trade Hand';src:url('fonts/last-trade-hand-medium.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+:root{--hand:'Last Trade Hand','Comic Sans MS',cursive;--body:var(--hand)}
+body,button,input,select,textarea,summary,svg text{font-family:var(--hand)}

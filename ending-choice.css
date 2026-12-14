@@ -1,0 +1,43 @@
+/* The opening gift returns; the surviving lives remain free underneath it. */
+.ending #ending-art.ending-choice-root{position:relative;display:block;isolation:isolate;width:min(100%,820px);height:clamp(460px,calc(100svh - 145px),620px);margin:0 auto 14px;line-height:1.4}
+.ending-choice-shopping{position:absolute;top:0;left:0;width:100%;height:48%;pointer-events:none}
+.ending-choice-shopping>svg{display:block;width:100%;height:100%;overflow:visible}
+.ending-choice-shopping .gift-choice-coin{transform-origin:24px 24px}
+.ending-choice-shopping .gift-cover-art>path[stroke-dasharray]{display:none}
+.ending-choice-shopping .ending-card{transform-box:view-box;transform-origin:0 0}
+.ending-freedom{position:absolute;z-index:0;left:7%;right:7%;bottom:2%;height:42%;pointer-events:none;transition:height 700ms ease,bottom 700ms ease}
+.ending-freedom .trade-life-cell{width:clamp(30px,4vw,43px);height:clamp(33px,4.4vw,47px)}
+.ending-freedom .trade-life-figure{display:block;width:100%;height:100%}
+.ending-freedom .trade-life-figure>svg{display:block;width:100%;height:100%;max-width:none;overflow:visible}
+.ending .ending-choice-action{position:fixed;top:50%;left:50%;z-index:60;width:max-content;max-width:calc(100% - 36px);margin:0;background:none;transform:translate(-50%,-50%) rotate(-.5deg);font-size:clamp(26px,3vw,34px);padding:17px 35px;white-space:nowrap}
+.ending .ending-choice-action:hover:not(:disabled){transform:translate(-50%,-50%) rotate(.5deg)}
+.ending .ending-choice-action:active:not(:disabled){transform:translate(-50%,-50%) scale(.97)}
+.ending .ending-choice-action:disabled{transform:translate(-50%,-50%) rotate(-.5deg)}
+.ending[data-ending-state="complete"] .ending-freedom{bottom:8%;height:78%}
+.ending[data-ending-state="complete"] #ending-art.ending-choice-root{height:clamp(380px,calc(100svh - 260px),500px)}
+.ending[data-ending-state="ready"]>.plain-button,.ending[data-ending-state="choosing"]>.plain-button,
+.ending[data-ending-state="ready"]>.sources,.ending[data-ending-state="choosing"]>.sources{display:none}
+.ending[data-ending-paused="true"] .ending-choice-root *{animation-play-state:paused!important}
+@media(prefers-reduced-motion:no-preference){
+ .ending-freedom .poly-eyes{transform-box:fill-box;transform-origin:center;animation:poly-gentle-blink 6.3s ease-in-out infinite;animation-delay:-2s}
+ .ending-freedom .trade-life-cell:nth-child(3n) .poly-eyes{animation-delay:-4.1s}
+ .ending-choice-shopping:is(.is-walking-to-card,.is-leaving-shop) .gift-buyer .poly-leg-left{transform-box:fill-box;transform-origin:center top;animation:hunter-run-left .38s ease-in-out infinite}
+ .ending-choice-shopping:is(.is-walking-to-card,.is-leaving-shop) .gift-buyer .poly-leg-right{transform-box:fill-box;transform-origin:center top;animation:hunter-run-right .38s ease-in-out infinite}
+}
+@media(max-width:600px){
+ .ending #ending-art.ending-choice-root{height:clamp(460px,calc(100svh - 170px),650px);margin:0 auto 12px}
+ .ending-choice-shopping{height:42%;top:3%;left:-4%;width:108%}
+ .ending-freedom{left:0;right:0;bottom:1%;height:44%}
+ .ending-freedom .trade-life-cell{width:31px;height:34px}
+ .ending .ending-choice-action{font-size:24px;padding:15px 22px;white-space:normal;text-align:center}
+ .ending[data-ending-state="complete"] .ending-freedom{bottom:6%;height:82%}
+}
+@media(max-height:500px) and (min-width:601px){
+ .ending #ending-art.ending-choice-root{height:350px}
+ .ending-choice-shopping{height:45%}
+ .ending-freedom{height:43%}
+}
+@media(prefers-reduced-motion:reduce){
+ .ending-freedom{transition:none}
+ .ending .ending-choice-action,.ending .ending-choice-action:hover:not(:disabled),.ending .ending-choice-action:disabled{transform:translate(-50%,-50%)!important}
+}

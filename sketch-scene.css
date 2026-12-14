@@ -1,0 +1,61 @@
+/* Ink belongs to the affordances; all actor placement stays with the scene engine. */
+.drag-trade-stage{
+  --scene-ink:#30332e;
+  --scene-ring:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M51 5C76 3 96 23 94 50C98 76 76 96 49 94C23 98 5 76 6 49C3 24 24 7 51 5Z' fill='none' stroke='%2330332e' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M18 20C8 34 8 56 13 69M63 93C78 87 91 76 94 61' fill='none' stroke='%2330332e' stroke-width='1' opacity='.48' stroke-linecap='round'/%3E%3C/svg%3E");
+  background:#fff;
+}
+
+/* The small ink halo signals where money can go without becoming another control. */
+.trade-coin::before{border-radius:43% 56% 48% 51% / 53% 44% 58% 46%;background:#f8e7af;box-shadow:none}
+.trade-coin::after{border:0;border-radius:47% 53% 45% 55% / 52% 46% 54% 48%;background:var(--scene-ring) center/100% 100% no-repeat}
+.trade-coin.is-selected::before{background:#f2dda0;box-shadow:none}
+.trade-coin.is-selected::after{inset:-5px;opacity:1;border:0;animation:none}
+.trade-coin.has-refused::before{background:#eef2e8;box-shadow:none}
+.trade-coin>svg,.trade-coin.is-dragging>svg{filter:none}
+.trade-seller::before{border:0;border-radius:46% 54% 48% 52% / 54% 45% 55% 46%;background-image:var(--scene-ring);background-position:center;background-size:100% 100%;background-repeat:no-repeat}
+.has-money-selected .trade-seller::before{opacity:.8}
+.trade-seller.drop-ready::before{opacity:1;border:0;background-color:#fff1c5;box-shadow:none}
+
+/* Uneven pencil boxes replace the software-like dashed drop zones. */
+.trade-refusal-zone{border:2px solid transparent;border-radius:11% 7% 9% 5% / 8% 12% 6% 10%;background:#fff;color:#43583c}
+.trade-refusal-zone::before{
+  content:'';position:absolute;inset:-3px;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 100' preserveAspectRatio='none'%3E%3Cpath d='M13 5Q53 2 107 5Q158 2 207 6Q217 7 215 20L217 80Q218 94 204 93Q159 97 107 94Q57 97 15 93Q3 94 5 79L4 21Q3 7 13 5Z' fill='none' stroke='%2330332e' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M22 8Q75 5 116 8M213 31L211 78Q213 90 201 90M18 96Q56 99 83 96' fill='none' stroke='%2330332e' stroke-width='.8' opacity='.45' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+}
+.trade-refusal-zone.drop-ready{border-color:transparent;background:#edf5e4}
+.trade-refusal-zone>span:first-child{font-weight:700}
+.trade-withdrawn::after{height:2px;border-radius:30% 55% 43% 64%;background:#566d48;box-shadow:0 0 0 1.5px #fff}
+.trade-home-target{border-color:transparent;border-radius:8% 12% 7% 10% / 4% 7% 5% 8%}
+.trade-home-target::before{
+  content:'';position:absolute;inset:-2px;opacity:0;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 220' preserveAspectRatio='none'%3E%3Cpath d='M13 5Q55 2 106 6Q116 7 113 23L116 195Q117 215 104 213Q64 217 14 213Q3 215 5 195L4 22Q3 7 13 5Z' fill='none' stroke='%2330332e' stroke-width='1.6' stroke-dasharray='10 5 3 5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+}
+.needs-home .trade-home-target,.trade-home-target:focus-visible{border-color:transparent}
+.needs-home .trade-home-target::before,.trade-home-target:focus-visible::before{opacity:.68}
+.trade-home-target.drop-ready{border-color:transparent;background:#eaf2f8}
+.trade-home-target.drop-ready::before{opacity:1}
+
+/* A drawn route and persistent empty outline keep the cause visible. */
+.trade-drag-hint::before{
+  border:0;border-radius:0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 28' preserveAspectRatio='none'%3E%3Cpath d='M3 23Q42 2 81 5Q119 3 157 18' fill='none' stroke='%235a5544' stroke-width='1.8' stroke-dasharray='9 5 3 4' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+}
+.trade-drag-hint::after{border-color:#5a5544}
+.trade-life-cell.is-empty>svg path{stroke:#839276;stroke-dasharray:7 5 2 4;stroke-linecap:round;stroke-linejoin:round}
+.trade-received>span{font-family:var(--hand,var(--body));font-weight:700;color:#435a39;border-radius:36% 19% 32% 23%}
+.trade-role-labels{color:#62655e}
+
+/* Round ink joins unify the net and checkpoint with the flat character drawings. */
+.trade-catch-net .poly-net>path:first-child{stroke:var(--scene-ink);stroke-width:4.5}
+.trade-catch-net .poly-net>g{stroke:#57635a;stroke-linecap:round;stroke-linejoin:round}
+.trade-catch-net .poly-net ellipse{fill:#dbe8d4;fill-opacity:.2;stroke:var(--scene-ink);stroke-width:3.1}
+.trade-catch-net .poly-net>path:last-child{stroke:#74816b}
+.trade-checkpoint-gate>svg>path:first-child{fill:#dce9ee;stroke:var(--scene-ink);stroke-width:2.7;stroke-linejoin:round}
+.trade-checkpoint-gate>svg>path:nth-child(2){stroke:#6b8994;stroke-width:4.4;stroke-linecap:round;stroke-linejoin:round}
+.trade-checkpoint-gate>svg>path:last-child{stroke:var(--scene-ink);stroke-width:3.5;stroke-linecap:round}
+.trade-checkpoint-impact>svg>path{stroke:#bd7155;stroke-linecap:round;stroke-linejoin:round}
+.trade-block-shield>svg>path{stroke:var(--scene-ink);stroke-linecap:round;stroke-linejoin:round}
+
+@media(prefers-reduced-motion:reduce){
+  .trade-coin::after,.trade-seller::before,.trade-home-target::before{animation:none;transition:none}
+}

@@ -1,0 +1,149 @@
+/* One shared market receives demand. People decide to leave from beside it. */
+.market-scene .trade-life-grid{left:0;top:12%;width:42%;height:84%}
+.market-scene .trade-role-labels span:nth-child(1){left:21%}
+.market-scene .trade-role-labels span:nth-child(2){left:58%}
+.market-scene .trade-role-labels span:nth-child(3){left:90%}
+.market-scene .trade-role-labels{font-family:var(--hand);font-size:15px}
+.market-scene .trade-seller{left:0;top:0;visibility:hidden;pointer-events:none;cursor:default}
+.market-scene .trade-seller::before{display:none}
+.market-scene .trade-seller>svg{opacity:1}
+.market-scene .trade-seller.is-noticing>svg{opacity:1}
+.market-scene .trade-seller.is-noticing::after{content:'!';position:absolute;right:-4px;top:-18px;font:700 25px/1 var(--hand);color:#333;pointer-events:none}
+.trade-market{position:absolute;left:74.5%;top:50%;transform:translate(-50%,-50%);display:block;width:96px;height:106px;min-width:44px;min-height:44px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:#333;font:20px/1.25 var(--hand);text-align:center;touch-action:manipulation;cursor:pointer;z-index:4;isolation:isolate}
+.automatic-scene .trade-market{pointer-events:none;cursor:default}
+.trade-market:disabled{opacity:1}
+.trade-market-label{position:absolute;top:0;left:0;right:0;display:block;white-space:nowrap;pointer-events:none}
+.trade-market-balance{position:absolute;left:50%;top:calc(100% + 3px);transform:translateX(-50%);min-width:44px;padding:2px 4px;border-radius:42% 55% 46% 51%;background:#fff6d8;font:26px/1 var(--hand);font-variant-numeric:tabular-nums;white-space:nowrap;color:#756027;pointer-events:none}
+.trade-market-bowl{position:absolute;left:0;bottom:0;width:100%;height:48%;display:block;overflow:visible;pointer-events:none;z-index:1}
+.trade-market-coins{position:absolute;inset:23px 3px 12px;display:block;pointer-events:none;z-index:2}
+.trade-market-coin{position:absolute;width:22px;height:22px;display:block;transform:translateX(-50%) rotate(var(--coin-tilt,0deg));line-height:0;pointer-events:none}
+.trade-market-coin>svg{display:block;width:100%;height:100%;overflow:visible}
+.automatic-scene .trade-market-coins{bottom:8px}
+.trade-market::before{content:'';position:absolute;inset:20px -5px -4px;z-index:0;pointer-events:none;opacity:0;border:2px dashed #b99b39;border-radius:44% 56% 48% 52% / 28% 38% 24% 36%;background:#fff4cb}
+.market-scene .has-money-selected .trade-market::before{opacity:.68}
+.trade-market.drop-ready::before{opacity:1;border-style:solid;background:#ffedb0}
+.trade-market.is-funded .trade-market-bowl>path:first-child{fill:#fff0ba}
+.trade-market.has-product .trade-market-bowl>path:first-child{fill:#e5f1dc}
+.trade-market:focus-visible{outline:3px dashed #5295c4;outline-offset:6px}
+.trade-market-product{z-index:14;pointer-events:none}
+.market-scene .trade-refusal-zone{left:50%;top:75%;width:27%;height:22%}
+.market-scene .trade-home-target{left:79%;width:21%}
+.market-scene .trade-refusal-zone .trade-withdrawn-zone{inset:30px 6px 3px}
+.market-scene .trade-drag-hint{z-index:5}
+.trade-life-growth{display:block;width:100%;height:100%;transform-origin:center bottom}
+.trade-life-memory{position:absolute;left:0;top:0;display:block;color:#b4c7aa;opacity:.62;pointer-events:none;line-height:0;z-index:0}
+.trade-life-memory>svg{display:block;width:100%;height:100%;overflow:visible}
+.trade-life-cell.is-newborn::after{transform:scale(.55);opacity:.5}
+.is-recovery-mode .trade-market{opacity:.4;pointer-events:none;cursor:default}
+.is-recovery-mode .trade-drag-hint{display:none}
+.market-scene .trade-seller.is-deciding::after{content:'…';font-size:24px;top:-15px}
+.market-scene .trade-seller.is-deciding>svg{transform-origin:center bottom}
+.market-scene .trade-seller.is-recruited::after{content:''}
+.market-scene .trade-seller.is-recruited>svg{opacity:1}
+.hunter-ready-net{position:absolute;left:65%;top:16%;width:30px;height:37px;display:block;line-height:0;pointer-events:none;transform:rotate(12deg);transform-origin:bottom left}
+.hunter-ready-net>svg{display:block;width:100%;height:100%;overflow:visible}
+.trade-hunter-actor .hunter-ready-net{left:-12%;transform:rotate(-15deg)}
+.trade-hunter-actor.is-carrying .hunter-ready-net,.trade-hunter-actor[data-phase="net"] .hunter-ready-net,.trade-hunter-actor[data-phase="caught"] .hunter-ready-net{display:none}
+.trade-hunter-actor.is-leaving .hunter-ready-net{display:none}
+.trade-reward-coin{position:absolute;left:0;top:0;display:block;width:34px;height:34px;line-height:0;pointer-events:none;z-index:17}
+.trade-reward-coin>svg{display:block;width:100%;height:100%;overflow:visible}
+.hunter-earnings{position:absolute;left:125%;top:62%;width:44px;height:38px;display:block;transform:translate(-50%,-50%);line-height:0;pointer-events:none;z-index:3}
+.hunter-earned-coin{position:absolute;left:5px;top:8px;display:block;width:30px;height:30px;transform:rotate(-9deg)}
+.hunter-earned-coin:nth-child(2){left:10px;top:3px;transform:rotate(5deg)}
+.hunter-earned-coin:nth-child(3){left:15px;top:-2px;transform:rotate(13deg)}
+.hunter-earned-coin>svg{display:block;width:100%;height:100%;overflow:visible}
+.trade-hunter-actor.is-collecting .poly-arm-right,.trade-hunter-actor.is-rewarded .poly-arm-right,.trade-hunter-actor.is-rewarded.is-running .poly-arm-right{animation:none;transform-box:view-box;transform-origin:88px 62px;transform:rotate(-18deg)}
+.trade-background-buyer{position:absolute;left:0;top:0;width:45px;height:50px;display:block;opacity:.66;pointer-events:none;line-height:0}
+.trade-background-buyer>svg{display:block;width:100%;height:100%;overflow:visible}
+.trade-live-fence{position:absolute;left:calc(42% + 6px);top:12%;width:24px;height:84%;display:flex;flex-direction:column;transform:translateX(-50%);pointer-events:none;z-index:2;--fence-gap:94%}
+.trade-live-fence[hidden]{display:none}
+.trade-fence-lane{position:relative;display:block;flex:1;min-height:0}
+.trade-fence-lane>span{position:absolute;left:0;right:0;top:0;height:calc((100% - var(--fence-gap))/2);display:block;line-height:0}
+.trade-fence-lane>span:last-child{top:auto;bottom:0}
+.trade-fence-lane svg{display:block;width:100%;height:100%;overflow:visible}
+.trade-blocked-count{position:absolute;left:0;top:0;display:block;padding:2px 4px;border-radius:45% 50%;background:#fff;color:#497b96;font:700 26px/1 var(--hand);pointer-events:none;z-index:15}
+/* Slider previews are a disposable visual layer, never a simulated transaction. */
+.trade-parameter-preview{position:absolute;inset:0;z-index:18;pointer-events:none;overflow:hidden}
+.has-parameter-preview .trade-market:not(.trade-preview-market),.has-parameter-preview .trade-live-fence:not(.trade-preview-fence){visibility:hidden}
+.trade-preview-market{pointer-events:none;cursor:default}
+.trade-preview-market .trade-market-label{top:-8px;left:-15px;right:-15px}
+.trade-preview-market .trade-market-label small{display:block;font:15px/1.1 var(--hand);color:#756027}
+.trade-preview-market .trade-market-coins{top:30px}
+.trade-preview-market .trade-market-balance{border:1px dashed #b99b39}
+.trade-preview-hunter{position:absolute;left:0;top:0;display:block;line-height:0;pointer-events:none;z-index:3;animation:preview-consider 2.6s ease-in-out infinite;animation-delay:var(--preview-delay,0s)}
+.trade-preview-hunter[data-outcome="blocked"]{animation-name:preview-block}
+.trade-preview-figure,.trade-preview-figure>svg{display:block;width:100%;height:100%;overflow:visible}
+.trade-preview-impact{display:none;position:absolute;left:-18%;top:28%;width:40%;height:45%;line-height:0}
+.trade-preview-impact>svg{display:block;width:100%;height:100%;overflow:visible}
+.trade-preview-hunter[data-outcome="blocked"] .trade-preview-impact{display:block;animation:preview-impact 2.6s ease-in-out infinite;animation-delay:var(--preview-delay,0s)}
+/* Preview interest at the money pile. Only Run starts a hunt. */
+@keyframes preview-consider{
+  0%,100%{transform:translate(var(--preview-gather-x),var(--preview-gather-y)) translate(-50%,-50%) rotate(-3deg)}
+  50%{transform:translate(var(--preview-gather-x),var(--preview-gather-y)) translate(-50%,calc(-50% - 2px)) rotate(3deg)}
+}
+@keyframes preview-block{
+  0%,12%,86%,100%{transform:translate(var(--preview-gather-x),var(--preview-gather-y)) translate(-50%,-50%) rotate(3deg)}
+  42%{transform:translate(var(--preview-edge-x),var(--preview-edge-y)) translate(-50%,-50%) rotate(-3deg)}
+  48%{transform:translate(var(--preview-hit-x),var(--preview-edge-y)) translate(-50%,-50%) rotate(-13deg)}
+  60%{transform:translate(var(--preview-edge-x),var(--preview-edge-y)) translate(-50%,-50%) rotate(9deg)}
+}
+@keyframes preview-impact{0%,38%,65%,100%{opacity:0}44%,56%{opacity:1}}
+.market-scene.is-paused .trade-preview-hunter,.market-scene.is-paused .trade-preview-impact{animation-play-state:paused!important}
+.has-crowd .trade-seller::after{display:none}
+.has-crowd .hunter-ready-net{width:45%;height:52%}
+.has-crowd .trade-hunter-actor .hunter-cargo{width:44%;height:48%}
+.has-crowd .trade-hunter-actor .hunter-cargo>svg{left:0;top:0;width:100%;height:100%}
+.has-crowd .hunter-earnings{width:56%;height:52%}
+.has-crowd .hunter-earned-coin{left:0;top:24%;width:75%;height:75%}
+.has-crowd .hunter-earned-coin:nth-child(2){left:12%;top:12%}
+.has-crowd .hunter-earned-coin:nth-child(3){left:24%;top:0}
+.has-crowd .trade-reward-coin{width:max(16px,calc(var(--hunter-size)*.6));height:max(16px,calc(var(--hunter-size)*.6))}
+@media(prefers-reduced-motion:no-preference){
+  .market-scene .trade-seller.is-noticing>svg{animation:market-notice .28s ease-out both;transform-origin:center bottom}
+  .market-scene .trade-seller.is-noticing::after{animation:market-notice-mark .25s ease-out both}
+  .market-scene .trade-seller.is-approaching>svg{animation:market-approach-step .2s ease-in-out infinite}
+  .market-scene .trade-seller.is-deciding>svg{animation:market-consider .7s ease-in-out infinite}
+  .market-scene .trade-seller.is-recruited .hunter-ready-net{animation:market-pickup .2s ease-out both}
+  .trade-hunter-actor.is-rewarded.is-running .hunter-body>svg{animation:hunter-happy-step .23s ease-in-out infinite}
+}
+@keyframes market-notice{0%{transform:rotate(0)}50%{transform:rotate(8deg) translateY(-3px)}100%{transform:rotate(5deg)}}
+@keyframes market-notice-mark{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
+@keyframes market-approach-step{0%,100%{transform:translateY(0) rotate(2deg)}50%{transform:translateY(-3px) rotate(-3deg)}}
+@keyframes market-pickup{from{opacity:0;transform:translateY(9px) rotate(30deg)}to{opacity:1;transform:translateY(0) rotate(12deg)}}
+@keyframes market-consider{0%,100%{transform:rotate(3deg) translateY(0)}50%{transform:rotate(-3deg) translateY(-2px)}}
+@keyframes hunter-happy-step{0%,100%{transform:translateY(0) rotate(-3deg)}45%{transform:translateY(-7px) rotate(4deg)}}
+@media(max-width:600px){
+  .market-scene .trade-role-labels{font-size:14px}
+  .trade-market{width:58px;height:94px;font-size:17px}
+  .trade-market-coins{inset:22px 0 12px}
+  .trade-market-coin{width:18px;height:18px}
+  .trade-market-balance{font-size:23px}
+  .trade-preview-market .trade-market-label{left:-22px;right:-22px}
+  .trade-preview-market .trade-market-label small{font-size:14px}
+  .trade-live-fence{width:19px}
+  .trade-blocked-count{font-size:23px}
+  .hunter-ready-net{width:23px;height:29px}
+  .trade-reward-coin{width:29px;height:29px}
+  .hunter-earnings{width:36px;height:34px}
+  .hunter-earned-coin{width:26px;height:26px;left:2px;top:8px}
+  .hunter-earned-coin:nth-child(2){left:6px;top:4px}
+  .hunter-earned-coin:nth-child(3){left:10px;top:0}
+  .trade-background-buyer{width:34px;height:38px}
+  .trade-market::before{inset:20px -3px -3px}
+  .market-scene .trade-seller.is-noticing::after{right:-2px;top:-14px;font-size:21px}
+  .market-scene .trade-refusal-zone{left:49%;width:29%;top:75%;height:22%;font-size:18px}
+  .market-scene .trade-withdrawn{width:21px;height:25px}
+}
+@media(max-width:360px){
+  .trade-market{width:48px;height:94px;font-size:16px}
+  .market-scene .trade-seller,.market-scene .trade-buyer{width:38px;height:43px}
+  .market-scene .trade-life-cell{width:25px;height:28px}
+  .market-scene .trade-role-labels{font-size:14px}
+  .trade-market-coin{width:16px;height:16px}
+}
+@media(prefers-reduced-motion:reduce){
+  .market-scene .trade-seller.is-noticing>svg,.market-scene .trade-seller.is-noticing::after,.market-scene .trade-seller.is-approaching>svg,.market-scene .trade-seller.is-deciding>svg,.hunter-ready-net,.trade-hunter-actor.is-rewarded.is-running .hunter-body>svg{animation:none!important}
+  .trade-preview-hunter{animation:none;opacity:1;transform:translate(var(--preview-gather-x),var(--preview-gather-y)) translate(-50%,-50%)}
+  .trade-preview-hunter[data-outcome="blocked"]{transform:translate(var(--preview-edge-x),var(--preview-edge-y)) translate(-50%,-50%) rotate(8deg)}
+  .trade-preview-hunter[data-outcome="blocked"] .trade-preview-impact{animation:none;opacity:1}
+}
