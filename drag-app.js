@@ -54,6 +54,15 @@
       updateParameter({target:$('[data-parameter]',page)},true);
     });
     const status=document.createElement('p');status.className='experiment-state';status.setAttribute('role','status');status.setAttribute('aria-live','polite');actions.appendChild(status);actions.appendChild(run);$('.controls',page).after(actions);
+    const review=document.createElement('button');review.type='button';review.className='plain-button comparison-review';review.hidden=true;review.setAttribute('aria-controls',key+'-instruction');review.setAttribute('aria-expanded','false');
+    review.addEventListener('click',()=>{
+      if(transitioning||navigationPending||!guide?.done||guide.preview||!guide.conclusion?.read)return;
+      if(guide.reviewing){clearNarration();stats();review.focus({preventScroll:true});return;}
+      const current=guide;current.reviewing=true;
+      narrate($('[data-control-note]',page),current.conclusion.text,'result',{...current.conclusion,id:'review-'+(++conclusionSerial),manual:true,onDismiss:()=>{current.reviewing=false;}});
+      stats();
+    });
+    $('.page-navigation',page).appendChild(review);
   }
   function syncSliderGuidance(){
     sliderGroups.forEach(({input,group,previewHint})=>{
@@ -87,7 +96,7 @@
   function startNarrationTimer(cue){
     const held=document.hidden||suspended||(cue.pauseWithScene&&paused);
     if(cue.extinctionPage)cue.extinctionPage.dataset.extinctionPaused=String(Boolean(held));
-    if(narrationCue!==cue||cue.timer!==null||held||navigationPending||transitioning)return;
+    if(narrationCue!==cue||cue.timer!==null||cue.manual||held||navigationPending||transitioning)return;
     cue.started=performance.now();
     cue.timer=window.setTimeout(()=>{
       cue.timer=null;if(narrationCue!==cue)return;
@@ -135,7 +144,7 @@
     // Allow time to find the central message before reading it; comparisons need longer.
     const detailed=Boolean(options.detail)||options.values?.length>1;
     const readingDuration=Math.min(detailed?12000:9000,Math.max(detailed?9000:6000,readingLength*100));
-    const cue=narrationCue={node,signature,scene:scenes[route()],extinctionPage:kind==='extinction'?activePage():null,blocked:kind==='beat'||kind==='result'||kind==='extinction',pauseWithScene:kind==='extinction',onComplete:options.onComplete,onDismiss:options.onDismiss,timer:null,remaining:kind==='extinction'?650:readingDuration,started:0};
+    const cue=narrationCue={node,signature,manual:Boolean(options.manual),scene:scenes[route()],extinctionPage:kind==='extinction'?activePage():null,blocked:kind==='beat'||kind==='result'||kind==='extinction',pauseWithScene:kind==='extinction',onComplete:options.onComplete,onDismiss:options.onDismiss,timer:null,remaining:kind==='extinction'?650:readingDuration,started:0};
     if(cue.extinctionPage)cue.extinctionPage.dataset.extinctionPhase='empty';
     if(cue.blocked){stopAuto();cue.scene?.setPaused(true,'narration');}
     startNarrationTimer(cue);
@@ -319,7 +328,8 @@
     const stage=$('.experiment-state',page);stage.hidden=finished;stage.textContent=running?T('Running · settings locked','模拟中 · 参数已锁定'):T('Preview · no lives change','预览中 · 不改变生命数量');
     run.classList.toggle('is-primary',!finished);
     run.textContent=finished?T('Try again','再试一次'):baseline?T('Run without enforcement','先看无监管结果'):current.awaitingSecond||current.done?(route()==='price'?T('Compare these offers','比较两次出价'):T('Compare enforcement','比较监管效果')):T('Try this offer','用这个价格试一次');
-    page.dataset.resultPending=String(Boolean(finished&&current.conclusion&&!current.conclusion.read));
+    const review=$('.comparison-review',page);review.hidden=!(finished&&current.conclusion?.read);review.textContent=current.reviewing?T('Close results','收起结果'):T('Review results','回看结果');review.setAttribute('aria-expanded',String(Boolean(current.reviewing)));
+    page.dataset.resultPending=String(Boolean(finished&&current.conclusion&&(!current.conclusion.read||current.reviewing)));
     page.dataset.nextAction=running?'watch':finished?'continue':baseline?'run':route()==='price'?'price':'regulation';
     if(running||current.preview){
       note.hidden=true;if(narrationCue?.node===note)clearNarration();
@@ -658,7 +668,7 @@
     input.addEventListener('change',()=>{if(guide?.previewCancelled)guide.previewCancelled=false;});
   });
   window.addEventListener('pointercancel',cancelParameterPreview);window.addEventListener('blur',cancelParameterPreview);
-  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&guide?.preview){event.preventDefault();cancelParameterPreview();}});
+  document.addEventListener('keydown',event=>{if(event.key!=='Escape')return;if(guide?.reviewing){event.preventDefault();clearNarration();stats();$('.comparison-review',activePage()).focus({preventScroll:true});}else if(guide?.preview){event.preventDefault();cancelParameterPreview();}});
   document.addEventListener('visibilitychange',()=>{syncNarrationTimer();if(document.hidden)stopAuto();else scheduleAuto(650);});
   window.addEventListener('blur',()=>{suspended=true;syncNarrationTimer();stopAuto();});window.addEventListener('focus',()=>{suspended=false;syncNarrationTimer();scheduleAuto(650);});
   const facts=$('.reality-facts');

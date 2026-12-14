@@ -1,6 +1,6 @@
-participant_id,language,device,first_action_seconds,main_story_completed_without_help,preview_run_score_0_2,incentive_score_0_2,model_limits_score_0_2,enforcement_useless_misconception,recovery_guaranteed_misconception,stall_location,assistance_given,participant_quote,proposed_fix,retest_status
-P01,,,,,,,,,,,,,,
-P02,,,,,,,,,,,,,,
-P03,,,,,,,,,,,,,,
-P04,,,,,,,,,,,,,,
-P05,,,,,,,,,,,,,,
+participant_id,language,device,first_action_seconds,main_story_completed_without_help,preview_run_score_0_2,incentive_score_0_2,model_limits_score_0_2,enforcement_useless_misconception,recovery_guaranteed_misconception,review_results_without_help,evidence_model_distinction_score_0_2,stall_location,assistance_given,participant_quote,proposed_fix,retest_status
+P01,,,,,,,,,,,,,,,,
+P02,,,,,,,,,,,,,,,,
+P03,,,,,,,,,,,,,,,,
+P04,,,,,,,,,,,,,,,,
+P05,,,,,,,,,,,,,,,,
