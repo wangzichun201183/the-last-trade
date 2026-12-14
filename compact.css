@@ -331,6 +331,10 @@
 .narration-center .comparison-review{pointer-events:auto}
 .page .narration-center>.page-navigation{flex-wrap:wrap;justify-content:center}
 .comparison-review[aria-expanded="true"]{background:#edf5ec}
+.narration-timeline{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin:20px 0 14px;font-size:18px;line-height:1.4}
+.narration-timeline .timeline-start,.narration-timeline .timeline-end{padding:9px 0;border-bottom:3px solid #88a37b}
+.narration-timeline .timeline-duration{font-size:16px;color:#52694b}
+@media(max-width:600px){.narration-timeline{gap:7px;font-size:16px;margin:14px 0 10px}.narration-timeline .timeline-duration{font-size:14px;max-width:66px}.refusal-page .scene-narration .narration-headline{font-size:25px}.refusal-page .scene-narration .narration-detail{font-size:17px}}
 .model-sensitivity{max-width:740px;margin:30px auto;text-align:center}
 .model-sensitivity summary{cursor:pointer;display:inline-block;border:2px solid var(--ink);border-radius:8px 12px 9px 6px;padding:12px 20px;box-shadow:2px 4px 0 #3333;font-size:20px;background:white}
 .model-sensitivity p,.practical-actions p{font-size:20px;line-height:1.6;margin:20px auto;text-wrap:pretty}

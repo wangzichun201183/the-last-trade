@@ -15,7 +15,7 @@
   const route=()=>routes[pageIndex],activePage=()=>pages[pageIndex];
   const copy=s=>({...s,received:[...s.received],refused:[...s.refused]});
   let narrationCue=null,instantResult=false,conclusionSerial=0,refusalConclusion=null,tradeConclusionRead=false,refusalFromPressure=false,labStarted=false;
-  let endingCompleted=false,endingPopulation=null,stopCheckpoint=null,stopTrial=null;
+  let endingCompleted=false,endingPopulation=null,stopCheckpoint=null,stopTrial=null,pressureOutcome=null;
   const narrationSeen=new Map();
   // Keep the real range input: the ink, arrows and value are visual affordances,
   // never an extra hit target or a second copy of the current value.
@@ -64,6 +64,18 @@
     });
     $('.page-navigation',page).appendChild(review);
   }
+  const refusalPage=pages[routes.indexOf('refuse')],refusalReview=document.createElement('button');
+  $('[data-refusal-caption]',refusalPage).id='refusal-instruction';
+  refusalReview.type='button';refusalReview.className='plain-button comparison-review';refusalReview.hidden=true;
+  refusalReview.setAttribute('aria-controls','refusal-instruction');refusalReview.setAttribute('aria-expanded','false');
+  refusalReview.addEventListener('click',()=>{
+    if(transitioning||navigationPending||!refusalConclusion?.read||stopTrial?.rounds<STOP_ROUNDS)return;
+    if(stopTrial.reviewing){clearNarration();stats();refusalReview.focus({preventScroll:true});return;}
+    const current=stopTrial;current.reviewing=true;
+    narrate($('[data-refusal-caption]',refusalPage),refusalConclusion.text,'result',{...refusalConclusion,id:'refusal-review-'+(++conclusionSerial),manual:true,onDismiss:()=>{current.reviewing=false;}});
+    stats();
+  });
+  $('.page-navigation',refusalPage).appendChild(refusalReview);
   function syncSliderGuidance(){
     sliderGroups.forEach(({input,group,previewHint})=>{
       const minimum=Number(input.getAttribute('min')),maximum=Number(input.getAttribute('max'));
@@ -134,13 +146,19 @@
     const line=(className,value,parent=node)=>{const span=document.createElement('span');span.className=className;span.textContent=value;parent.appendChild(span);return span;};
     if(text&&options.lead)line('narration-headline',text);
     if(options.detail)line('narration-detail',options.detail);
+    if(options.timeline){
+      const timeline=line('narration-timeline','');
+      line('timeline-start',options.timeline.start,timeline);
+      line('timeline-duration',options.timeline.duration,timeline);
+      line('timeline-end',options.timeline.end,timeline);
+    }
     if(options.values){
       const values=line('narration-values','');
       options.values.forEach(value=>{const item=line('narration-value','',values);line('narration-label',value.label,item);const number=document.createElement('strong');number.textContent=value.count;item.appendChild(number);if(value.detail)line('narration-condition',value.detail,item);});
     }
     if(text&&!options.lead)line('narration-headline',text);
     node.dataset.narrationKind=kind;node.dataset.narrationState=kind==='extinction'?'empty':'visible';
-    const readingLength=Array.from(text+(options.detail||'')+(options.values||[]).map(value=>value.label+value.count+(value.detail||'')).join('')).length;
+    const readingLength=Array.from(text+(options.detail||'')+(options.timeline?Object.values(options.timeline).join(''):'')+(options.values||[]).map(value=>value.label+value.count+(value.detail||'')).join('')).length;
     // Allow time to find the central message before reading it; comparisons need longer.
     const detailed=Boolean(options.detail)||options.values?.length>1;
     const readingDuration=Math.min(detailed?12000:9000,Math.max(detailed?9000:6000,readingLength*100));
@@ -208,12 +226,15 @@
       if(recoveryDone&&!busy){
         refusalConclusion??={id:++conclusionSerial,read:false,lead:true,
           text:T('Stopping earlier left more lives in the wild.','及时停止购买，留下了更多生命。'),
-          detail:T('Same saved moment. Same enforcement. 40 rounds each.','同一个存档，相同监管，各经过 40 轮。'),
-          values:[{label:T('Buying continues','继续购买'),count:stopTrial.continued.population},{label:T('Buying stops','及时停止购买'),count:state.population}],
-          onComplete:()=>{}};
+          detail:pressureOutcome?.population===0?T(`Both use enforcement 500. The earlier zero was at round ${pressureOutcome.turn}.`,`两组监管均为 500。之前的 0 发生在第 ${pressureOutcome.turn} 轮。`):T('Same saved population, funds and enforcement 500.','相同的存档种群、旧资金，监管均为 500。'),
+          timeline:{start:T('Round 25 · same starting point','第 25 轮 · 同一起点'),duration:T('40 rounds each','各运行 40 轮'),end:T('End of round 64 · compare here','第 64 轮结束 · 在此比较')},
+          values:[{label:T('Buying continues','继续购买'),count:stopTrial.continued.population},{label:T('Buying stops','及时停止购买'),count:state.population}]};
         if(!refusalConclusion.read)showConclusion($('[data-refusal-caption]'),refusalConclusion);
         $('.next-button',refusalNav).hidden=false;
       }
+      refusalReview.hidden=!(recoveryDone&&!busy&&refusalConclusion?.read);
+      refusalReview.textContent=stopTrial.reviewing?T('Close results','收起结果'):T('Review results','回看结果');
+      refusalReview.setAttribute('aria-expanded',String(Boolean(stopTrial.reviewing)));
     }
     $$('[data-parameter]').forEach(input=>input.disabled=Boolean(guide?.comparison&&input.closest('.page')===activePage()&&((guide.started&&!guide.awaitingSecond&&!guide.done)||(guide.baselineRequired&&guide.cohort===0&&!guide.awaitingSecond))));
     syncSliderGuidance();
@@ -487,6 +508,7 @@
         $('[data-guide-result]',activePage()).textContent=state.population?T('Move a slider to continue.','拖动滑条，继续看看。'):T('No lives remain.','没有生命留下。');controls();
       }
       if(key==='pressure'){
+        pressureOutcome={population:state.population,turn};
         $('[data-guide-result]',activePage()).hidden=true;
         guideCopy(T('Scenario result','情景结果'),T(`Round ${turn}: ${state.population} lives remain.`,`第 ${turn} 轮：剩下 ${state.population} 个生命。`));
         current.extinctionRead=state.population>0;
@@ -566,7 +588,7 @@
     if(['start','trade'].includes(next))freshWorld();
     if(next==='lab'){freshWorld(labRestart?.price??100,labRestart?.regulation??0);labStarted=Boolean(labRestart);}
     if(next==='choice'&&!endingCompleted&&state.population===0)endingPopulation=0;
-    if(next==='start'){smallSettings={price:100,regulation:0};endingCompleted=false;endingPopulation=null;stopCheckpoint=null;}
+    if(next==='start'){smallSettings={price:100,regulation:0};endingCompleted=false;endingPopulation=null;stopCheckpoint=null;pressureOutcome=null;}
     if(next==='small')freshWorld(smallSettings.price,0);
     if(isComparison(next))freshWorld(price,next==='price'?0:regulation);
     if(next==='guard'&&!baseline)freshWorld(500,0);
@@ -575,7 +597,7 @@
     if(next==='demand')freshWorld(price,regulation);
     if(next==='pressure'){
       if(previous!=='pressure'||!pressureOrigin)pressureOrigin={state:copy(state),turn,positions:lifePositions,price:completedSettings?.price??price,regulation:completedSettings?.regulation??regulation};
-      freshWorld(500,500);stopCheckpoint=null;
+      freshWorld(500,500);stopCheckpoint=null;pressureOutcome=null;
     }
     if(refusalFromPressure){
       stopCheckpoint??=fallbackCheckpoint();
@@ -714,7 +736,7 @@
     input.addEventListener('change',()=>{if(guide?.previewCancelled)guide.previewCancelled=false;});
   });
   window.addEventListener('pointercancel',cancelParameterPreview);window.addEventListener('blur',cancelParameterPreview);
-  document.addEventListener('keydown',event=>{if(event.key!=='Escape')return;if(guide?.reviewing){event.preventDefault();clearNarration();stats();$('.comparison-review',activePage()).focus({preventScroll:true});}else if(guide?.preview){event.preventDefault();cancelParameterPreview();}});
+  document.addEventListener('keydown',event=>{if(event.key!=='Escape')return;if(guide?.reviewing||route()==='refuse'&&stopTrial?.reviewing){event.preventDefault();clearNarration();stats();$('.comparison-review',activePage()).focus({preventScroll:true});}else if(guide?.preview){event.preventDefault();cancelParameterPreview();}});
   document.addEventListener('visibilitychange',()=>{syncNarrationTimer();if(document.hidden)stopAuto();else scheduleAuto(650);});
   window.addEventListener('blur',()=>{suspended=true;syncNarrationTimer();stopAuto();});window.addEventListener('focus',()=>{suspended=false;syncNarrationTimer();scheduleAuto(650);});
   const facts=$('.reality-facts');

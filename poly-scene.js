@@ -82,7 +82,7 @@
       let size=base;this.crowdPositions=[];
       if(count>4){
         const mw=this.market.offsetWidth||(width<600?58:96),mh=this.market.offsetHeight||106,pool=this.stage.clientWidth?this._marketPoint():{x:width*.745,y:stageHeight*.5+mh*.12},left=width*.42+16,right=pool.x+mw*.3,top=29,bottom=stageHeight-12;
-        const marketTop=pool.y-mh*.62-8,marketBottom=pool.y+mh*.38+35,zone=this.refusalMode&&this.stage.clientWidth?this._sceneRect(this.refusalZone):null,stage=this._sceneRect(this.stage);
+        const marketTop=pool.y-mh*.62-8,marketBottom=pool.y+mh*.38+35,zone=this.refusalMode&&!this.refusalZone.hidden&&this.stage.clientWidth?this._sceneRect(this.refusalZone):null,stage=this._sceneRect(this.stage);
         let places=[];
         do{
           const height=size*75/68,columns=Math.max(1,Math.floor((right-left)/(size*1.16))),rows=Math.max(1,Math.floor((bottom-top)/(height*1.16)));
@@ -246,7 +246,7 @@
     _populationLabel() { this.grid.setAttribute('aria-label',this.state.totalBorn?T(`Lives in the wild: ${this.state.population}. Lost: ${this.state.totalCaptured}. Born: ${this.state.totalBorn}.`,`野外还有 ${this.state.population} 个生命，累计失去 ${this.state.totalCaptured} 个，新生 ${this.state.totalBorn} 个。`):T(`Lives in the wild: ${this.state.population}. Empty spaces: ${40 - this.state.population}.`,`野外还有 ${this.state.population} 个生命，留下 ${40 - this.state.population} 处空缺。`));this.stage.dataset.totalBorn=String(this.state.totalBorn||0); }
     setRefusalMode(value) {
       this.cancel(); this.refusalMode = Boolean(value); this.stage.classList.toggle('has-refusal', this.refusalMode);
-      this.refusalZone.hidden = !this.refusalMode; this.homeTarget.hidden = !this.refusalMode; this._paintBuyers(); this._layout();
+      this.refusalZone.hidden = !this.refusalMode||Boolean(this.options.automatic); this.homeTarget.hidden = !this.refusalMode||Boolean(this.options.automatic); this._paintBuyers(); this._layout();
     }
     _paintBuyers() {
       this.buyers?.forEach((buyer, index) => {
@@ -266,7 +266,7 @@
         }
         const badge = buyer.querySelector('.trade-received'); badge.hidden = !received; badge.innerHTML = received ? Art.token() + (received > 1 ? `<span>${received}</span>` : '') : '';
       });
-      if (this.withdrawnZone) {
+      if (this.withdrawnZone&&!this.refusalZone.hidden) {
         this.withdrawnZone.innerHTML = '';
         const indices = this.state.refused.slice(0, this.buyerCount).map((value, i) => value ? i : -1).filter(i => i >= 0);
         indices.forEach((index, position) => {
@@ -978,7 +978,7 @@
       const upperY=Math.max(28+sh/2,pool.y-mh*.65-sh*.65);
       const balanceWidth=Math.max(44,this.marketBalanceLabel.offsetWidth||44),lowerX=Math.min(pool.x-mw*.55-sw*.25,pool.x-balanceWidth/2-sw/2-10);
       let lowerY=pool.y+mh*.35+sh*.4;
-      if(this.refusalMode){const zone=this._sceneRect(this.refusalZone),stage=this._sceneRect(this.stage);lowerY=Math.min(lowerY,zone.top-stage.top-sh/2-8);}
+      if(this.refusalMode&&!this.refusalZone.hidden){const zone=this._sceneRect(this.refusalZone),stage=this._sceneRect(this.stage);lowerY=Math.min(lowerY,zone.top-stage.top-sh/2-8);}
       const spots=[
         {x:pool.x-mw/2-sw*(count>1?.96:.6)-8,y:pool.y-15},
         {x:pool.x-mw*.75-sw*.35,y:upperY},
@@ -1098,9 +1098,11 @@
       if (this.destroyed || this.busy || !this.refusalMode || this.state.refused[index]) return;
       this._stopEffects(); const epoch=this.feedbackEpoch;
       this._setBusy(true); this.stage.dataset.phase='withdrawal';
-      const coin=this.coins[index],from=this._coinHome(index),zone=this._point(this.refusalZone);
+      const coin=this.coins[index],from=this._coinHome(index),home=this._home(index),buyer=this.buyers[index];
+      // Automatic chapters put the coin back with its buyer, without a fake drop target.
+      const pocket=this.options.automatic,zone=pocket?{x:home.x+buyer.offsetWidth*.18,y:home.y+buyer.offsetHeight*.22}:this._point(this.refusalZone);
       coin.classList.add('is-paying');
-      if(!await this._animate(coin,[{transform:pose(from.x,from.y),opacity:1},{transform:pose(zone.x,zone.y+10,.65),opacity:.55}],400)||epoch!==this.feedbackEpoch)return;
+      if(!await this._animate(coin,[{transform:pose(from.x,from.y),opacity:1},{transform:pose(zone.x,zone.y,pocket?.25:.65),opacity:pocket?0:.55}],pocket?600:400)||epoch!==this.feedbackEpoch)return;
       const state=this.options.onRefuse?.(index,true);
       this._stopEffects(); this._applyState(state||{...this.state,refused:this.state.refused.map((value,i)=>i===index?true:value)});
       this._publish(this.state); this.stage.dataset.phase='idle'; this._setBusy(false);
