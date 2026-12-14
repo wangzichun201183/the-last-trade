@@ -1,0 +1,52 @@
+{
+  "buyer": {
+    "width": 1297,
+    "height": 1213,
+    "bounds": [
+      73,
+      42,
+      1135,
+      1059
+    ]
+  },
+  "life": {
+    "width": 1293,
+    "height": 1217,
+    "bounds": [
+      71,
+      58,
+      1224,
+      1135
+    ]
+  },
+  "seller-happy": {
+    "width": 1293,
+    "height": 1217,
+    "bounds": [
+      195,
+      150,
+      1168,
+      1049
+    ]
+  },
+  "seller-neutral": {
+    "width": 1320,
+    "height": 1192,
+    "bounds": [
+      65,
+      64,
+      1206,
+      1150
+    ]
+  },
+  "coin": {
+    "width": 1263,
+    "height": 1245,
+    "bounds": [
+      50,
+      138,
+      1204,
+      1096
+    ]
+  }
+}
