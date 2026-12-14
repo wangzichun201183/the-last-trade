@@ -11,13 +11,17 @@
   // A zero slider stops deposits; it does not rewrite the price of existing demand.
   function hunterReward(priceOrState=100){const price=value(typeof priceOrState==='object'?(priceOrState?.marketPrice??100):priceOrState);return Math.round(275+(price||100)/4);}
   function canHunt(state){const s=copy(state);return s.population>0&&s.marketBalance>=hunterReward(s);}
-  function transact(state,price,regulation,index,honorRefusal=true){
+  function assumptions({interception=.85,birthRate=BIRTH_RATE}={}){
+    if(!Number.isFinite(interception)||interception<0||interception>1||!Number.isFinite(birthRate)||birthRate<0||birthRate>1)throw new RangeError('Invalid model assumptions');
+    return {interception,birthRate};
+  }
+  function transact(state,price,regulation,index,honorRefusal=true,interception=.85){
     validate(state);buyer(index);price=value(price);regulation=value(regulation);const s=copy(state);
     if(honorRefusal&&s.refused[index])return {state:s,kind:'refused',captured:0};
     s.attempts++;
     if(price===0)return {state:s,kind:'no-price',captured:0};
     if(s.population===0)return {state:s,kind:'empty',captured:0};
-    const score=s.blockCarry+.85*regulation/MAX;
+    const score=s.blockCarry+interception*regulation/MAX;
     const stopped=score>=1;s.blockCarry=score-Math.floor(score);
     if(stopped){s.blocked++;return {state:s,kind:'blocked',captured:0};}
     const captured=1; // One successful delivery leaves one empty place.
@@ -47,19 +51,21 @@
     const fundedState={...copy(before),marketBalance:fundedBalance,marketPrice:deposits.length?(intro?100:price):before.marketPrice};
     return {before,fundedState,deposits,fundedBalance};
   }
-  function resolveHunter(state,regulation,buyerIndex){
+  function resolveHunter(state,regulation,buyerIndex,{interception=.85}={}){
+    assumptions({interception});
     validate(state);buyer(buyerIndex);regulation=value(regulation);
     const before=copy(state);
     const offeredReward=hunterReward(before);
     if(before.marketBalance<offeredReward)return {before,state:copy(before),kind:'no-funds',reward:0,removed:0,targets:[]};
-    const result=transact(before,1,regulation,buyerIndex,false),reward=result.kind==='traded'?offeredReward:0;
+    const result=transact(before,1,regulation,buyerIndex,false,interception),reward=result.kind==='traded'?offeredReward:0;
     // An intercepted order is cancelled. Its funds leave demand rather than
     // financing unlimited retries, and the hunter receives no payment.
     const removed=result.kind==='blocked'?offeredReward:0;
     const next={...result.state,marketBalance:result.state.marketBalance-reward-removed};
     return {before,state:copy(next),kind:result.kind,reward,removed,targets:Array.from({length:result.captured},(_,i)=>before.population-1-i)};
   }
-  function marketWave(state,price,regulation,turn=0,{intro=false,fund=true}={}){
+  function marketWave(state,price,regulation,turn=0,{intro=false,fund=true,interception=.85,birthRate=BIRTH_RATE}={}){
+    assumptions({interception,birthRate});
     validate(state);price=value(price);regulation=value(regulation);
     if(!Number.isInteger(turn)||turn<0)throw new RangeError('Invalid market turn');
     const {before,fundedState,deposits,fundedBalance}=fundMarket(state,price,{intro,fund});
@@ -69,20 +75,21 @@
     for(let sellerIndex=0;sellerIndex<recruited;sellerIndex++){
       const buyerIndex=intro?0:(turn+sellerIndex)%BUYERS;
       // Funds already in the market represent existing demand, even after buyers stop depositing.
-      const result=resolveHunter(current,regulation,buyerIndex);current=result.state;
+      const result=resolveHunter(current,regulation,buyerIndex,{interception});current=result.state;
       entries.push({buyerIndex,sellerIndex,...result});
     }
-    const reproduction=reproduce(current,{intro});
+    const reproduction=reproduce(current,{intro,birthRate});
     return {before,fundedState,state:copy(reproduction.state),reproduction,deposits,fundedBalance,remainingBalance:current.marketBalance,entries,recruited};
   }
   // One density-dependent teaching rule for every round, with or without hunting.
   // Fractional growth carries forward; fewer than two survivors cannot reproduce.
-  function reproduce(state,{intro=false}={}){
+  function reproduce(state,{intro=false,birthRate=BIRTH_RATE}={}){
+    assumptions({birthRate});
     validate(state);if(typeof intro!=='boolean')throw new TypeError('Invalid reproduction option');
     const before=copy(state),next=copy(before),population=before.population;
     if(intro)return {before,state:next,index:null,parentIndex:null,kind:'quiet'};
     if(population<2||population>=INITIAL){next.birthCarry=0;return {before,state:next,index:null,parentIndex:null,kind:'quiet'};}
-    const accumulated=before.birthCarry+BIRTH_RATE*population*(1-population/INITIAL),born=Math.min(INITIAL-population,Math.floor(accumulated+1e-10));
+    const accumulated=before.birthCarry+birthRate*population*(1-population/INITIAL),born=Math.min(INITIAL-population,Math.floor(accumulated+1e-10));
     next.birthCarry=Math.max(0,accumulated-born);next.population+=born;next.totalBorn+=born;
     if(next.population===INITIAL)next.birthCarry=0;
     return {before,state:next,index:born?population:null,parentIndex:born?population-1:null,kind:born?'born':'quiet'};

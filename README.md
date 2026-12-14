@@ -45,6 +45,14 @@ GitHub Pages export prepared on 2026-12-14 from the existing published website s
 
 ## Experience update · 2026-12-14
 
-The main story follows a purchase, a controlled price comparison, an enforcement comparison, a maximum-offer and maximum-enforcement scenario, two real-world evidence panels, and a final choice. The enforcement comparison reuses a valid earlier baseline. Free experiments, stopping purchases and further evidence remain optional. Saved comparison results can be reopened without rerunning and stay visible until the reader closes them or continues. Preview never changes wildlife; settings stay locked during a run. Model assumptions are distinguished from empirical sources.
+The main story follows a purchase, a controlled price comparison, an enforcement comparison, a maximum-offer and maximum-enforcement scenario, an earlier stop-buying branch, two real-world evidence panels, and a final choice. The enforcement comparison reuses a valid earlier baseline. Free experiments and further evidence remain optional. Stopping earlier is part of the main story and compares two choices from the same saved state over 40 rounds. Saved comparison results can be reopened without rerunning and stay visible until the reader closes them or continues. Preview never changes wildlife; settings stay locked during a run. Model assumptions are distinguished from empirical sources.
 
 Real user testing is pending. [Bilingual five-person test kit](https://wangzichun201183.github.io/the-last-trade/user-test.html) · [Blank anonymous results sheet](./user-test-results.csv). Automated checks do not substitute for participant feedback.
+
+## 2026-12-14 及时停止购买
+
+主线加入明确标注的早期分支：从第 25 轮投入后的同一存档开始，保留 30 个生命、1500 示意币、过去损失和繁殖进度。监管同为 500，分别模拟继续购买与停止新增购买，各 40 轮。默认规则下留下 18 与 36 个生命；停止购买后仍有一次旧资金支持的捕猎，之后新增 7 个生命，余额 300 不足以支付下一次捕猎。原灭绝时间线不被复活。动画与跳过使用相同规则。
+
+现实证据页的可选假设检查由同一引擎计算：出价与监管均为 500，初始 40 个生命，120 轮，拦截上限分别为 85%、95%、100% 时留下 0、33、40 个生命。100% 仅是理想边界，所有参数未经现实数据拟合，不是现实预测。
+
+测试任务与空白记录增加早期存档、旧资金、复活误解及假设敏感性检查。真实用户测试仍待开展，不声称已验证观众理解。

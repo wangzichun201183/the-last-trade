@@ -331,6 +331,15 @@
 .narration-center .comparison-review{pointer-events:auto}
 .page .narration-center>.page-navigation{flex-wrap:wrap;justify-content:center}
 .comparison-review[aria-expanded="true"]{background:#edf5ec}
+.model-sensitivity{max-width:740px;margin:30px auto;text-align:center}
+.model-sensitivity summary{cursor:pointer;display:inline-block;border:2px solid var(--ink);border-radius:8px 12px 9px 6px;padding:12px 20px;box-shadow:2px 4px 0 #3333;font-size:20px;background:white}
+.model-sensitivity p,.practical-actions p{font-size:20px;line-height:1.6;margin:20px auto;text-wrap:pretty}
+.model-sensitivity table{width:100%;max-width:540px;margin:20px auto;border-collapse:collapse;font-size:23px}
+.model-sensitivity th,.model-sensitivity td{padding:12px 16px;border-bottom:2px solid #d9e1d5}
+.model-sensitivity th{font-size:19px;font-weight:500}
+.model-sensitivity td:last-child{color:#397843;font-size:30px}
+.refusal-page .narration-center[data-next-action="result"]{max-width:min(800px,calc(100% - 28px))}
+.ending[data-ending-state="ready"]>.practical-actions,.ending[data-ending-state="choosing"]>.practical-actions{display:none}
 .evidence-page #evidence-title{font-size:clamp(30px,4vw,44px);margin:12px auto;text-align:center}
 .evidence-scroll-cue{text-align:center;font-size:20px;color:var(--ink);margin:8px auto 22px}
 .evidence-page .reality-facts.scroll-led>.reality-fact{min-height:55svh}

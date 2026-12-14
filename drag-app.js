@@ -6,7 +6,7 @@
   const routes=['start','trade','rules','small','price','guard','pressure','demand','timing','lab','refuse','recovery','evidence','choice'];
   const pages=$$('.page'),guided=['small','price','guard','pressure','demand','timing'];
   const isComparison=key=>key==='price'||key==='guard';
-  const COMPARISON_ROUNDS=6, PRESSURE_ROUNDS=120;
+  const COMPARISON_ROUNDS=6, PRESSURE_ROUNDS=120, STOP_CHECKPOINT=24, STOP_ROUNDS=40;
   const comparisonSteps=rounds=>[...Array.from({length:rounds},()=>({type:'wave'})),{type:'compare'}];
   const hasLiveControls=key=>key==='small'||key==='lab'||isComparison(key);
   let state=R.initialState(),visualState=state,pageIndex=0,price=100,regulation=0,busy=false;
@@ -15,7 +15,7 @@
   const route=()=>routes[pageIndex],activePage=()=>pages[pageIndex];
   const copy=s=>({...s,received:[...s.received],refused:[...s.refused]});
   let narrationCue=null,instantResult=false,conclusionSerial=0,refusalConclusion=null,tradeConclusionRead=false,refusalFromPressure=false,labStarted=false;
-  let endingCompleted=false,endingPopulation=null;
+  let endingCompleted=false,endingPopulation=null,stopCheckpoint=null,stopTrial=null;
   const narrationSeen=new Map();
   // Keep the real range input: the ink, arrows and value are visual affordances,
   // never an extra hit target or a second copy of the current value.
@@ -196,12 +196,21 @@
     const chain=$('[data-rule-chain]');if(chain)chain.hidden=busy||state.completed<1;
     const refusalNav=$('.refusal-page .page-navigation');refusalNav.hidden=false;
     const marketQuiet=state.refused.every(Boolean)&&!canHunt(state);
-    const recoveryDone=marketQuiet&&!canRecover();
+    const recoveryDone=route()==='refuse'&&stopTrial?stopTrial.started&&stopTrial.rounds>=STOP_ROUNDS:marketQuiet&&!canRecover();
     $('.next-button',refusalNav).hidden=busy||!recoveryDone;
     $('[data-skip]',refusalNav).hidden=!busy&&recoveryDone;
-    if(route()==='refuse'){
+    if(route()==='refuse'&&stopTrial){
+      const ready=!stopTrial.started;
+      const next=$('.next-button',refusalNav);
+      next.hidden=busy||(!ready&&!recoveryDone);
+      next.dataset.label=ready?T('Stop new purchases','现在停止购买'):endingCompleted?T('Back to ending','回到结尾'):T('See the real-world evidence','看看真实世界');
+      $('[data-skip]',refusalNav).hidden=ready||recoveryDone;
       if(recoveryDone&&!busy){
-        refusalConclusion??={id:++conclusionSerial,read:false,values:[{label:T('Lives in the wild','野外生命'),count:state.population}],text:''};
+        refusalConclusion??={id:++conclusionSerial,read:false,lead:true,
+          text:T('Stopping earlier left more lives in the wild.','及时停止购买，留下了更多生命。'),
+          detail:T('Same saved moment. Same enforcement. 40 rounds each.','同一个存档，相同监管，各经过 40 轮。'),
+          values:[{label:T('Buying continues','继续购买'),count:stopTrial.continued.population},{label:T('Buying stops','及时停止购买'),count:state.population}],
+          onComplete:()=>{}};
         if(!refusalConclusion.read)showConclusion($('[data-refusal-caption]'),refusalConclusion);
         $('.next-button',refusalNav).hidden=false;
       }
@@ -246,14 +255,20 @@
   function scheduleAuto(delay=180){
     stopAuto();const key=route();if(!canRun()||!scenes[key]||key==='trade'||guide?.done)return;
     if(key==='lab'&&(!labStarted||state.population===0||(price===0&&!canHunt(state)&&!canRecover())))return;
-    if(key==='refuse'&&state.refused.every(Boolean)&&!canHunt(state)&&!canRecover())return;
+    if(key==='refuse'&&(!stopTrial?.started||stopTrial.rounds>=STOP_ROUNDS||state.population===0))return;
     const epoch=autoEpoch,index=pageIndex;
     autoTimer=window.setTimeout(()=>{
       autoTimer=null;if(epoch!==autoEpoch||pageIndex!==index||!canRun())return;
       if(guide){runGuideStep();return;}
       const scene=scenes[key];
       if(key==='lab'){scene.setMarket(price);if(price===0&&!canHunt(state))recoverLife(scene);else if(state.population){scene.setRecoveryMode(false);scene.playWave(turn++);}}
-      else if(state.refused.every(Boolean)){if(canHunt(state))scene.playWave(turn++,{fund:false});else recoverLife(scene);}
+      else if(state.refused.every(Boolean)){
+        if(!canHunt(state)&&!stopTrial.quietRead){
+          stopTrial.quietRead=true;
+          narrate($('[data-refusal-caption]'),T('No new poachers can be paid.\nThe survivors have time to recover.','剩余资金已不足以支付捕猎。\n幸存者有了恢复的时间。'),'beat');stats();return;
+        }
+        scene.playWave(turn++,{fund:false,rapid:!canHunt(state)});
+      }
       else scene.withdrawCoin(state.refused.findIndex(value=>!value));
     },delay);
   }
@@ -279,8 +294,19 @@
     if(route()==='refuse'&&state.refused.every(Boolean))scenes.refuse.setMarket(0);
     scheduleAuto(route()==='pressure'?16:guide?180:route()==='refuse'?150:140);
   }
-  function marketWave(wave,options={}){return R.marketWave(state,route()==='trade'?100:price,route()==='trade'?0:regulation,wave,options);}
-  function commitMarket(next){state=copy(next);}
+  function rememberCheckpoint(plan,wave){
+    if(wave===STOP_CHECKPOINT&&!stopCheckpoint)stopCheckpoint={state:copy(plan.fundedState),turn:wave,positions:scenes.pressure.roaming.snapshot()};
+  }
+  function fallbackCheckpoint(){
+    let seed=R.initialState();for(let i=0;i<STOP_CHECKPOINT;i++)seed=R.marketWave(seed,500,500,i).state;
+    return {state:copy(R.fundMarket(seed,500).fundedState),turn:STOP_CHECKPOINT,positions:null};
+  }
+  function marketWave(wave,options={}){
+    const plan=R.marketWave(state,route()==='trade'?100:price,route()==='trade'?0:regulation,wave,options);
+    if(route()==='pressure')rememberCheckpoint(plan,wave);
+    return plan;
+  }
+  function commitMarket(next){state=copy(next);if(route()==='refuse'&&stopTrial?.started)stopTrial.rounds++;}
   function refuse(buyer,declined){state=R.refuse(state,buyer,declined);visualState=state;stats();return state;}
   function sceneOptions(key,extra){return {...extra,onWave:marketWave,onCommit:commitMarket,onRefuse:refuse,
     onSettings(settings){
@@ -392,7 +418,7 @@
     const key=route(),scene=scenes[key];
     if(task.type==='pressure'){
       if(instant){
-        while(state.population>0&&turn<PRESSURE_ROUNDS){state=R.marketWave(state,500,500,turn++).state;recordHistory();}
+        while(state.population>0&&turn<PRESSURE_ROUNDS){const wave=turn++,plan=R.marketWave(state,500,500,wave);rememberCheckpoint(plan,wave);state=plan.state;recordHistory();}
         current.cursor++;
       }else if(state.population===0||turn>=PRESSURE_ROUNDS){current.cursor++;runGuideStep();}
       else{current.active=task;scene.playWave(turn++,{rapid:true});}
@@ -473,7 +499,7 @@
     current.cursor++;if(!instant){stats();scheduleAuto(task.type==='record'?1000:900);}
   }
   function skipSimulation(){
-    if(transitioning||(!guide&&route()!=='refuse')||guide?.done)return;
+    if(transitioning||(!guide&&route()!=='refuse')||guide?.done||(route()==='refuse'&&!stopTrial?.started))return;
     if(guide?.comparison&&(!guide.started||guide.awaitingSecond))return;
     // Only an explicit skip finishes unseen events; environmental pause never settles a plan.
     transitioning=true;stopAuto();clearNarration();instantResult=true;queuedPage=null;paused=false;
@@ -488,9 +514,7 @@
       while(!guide.done&&guide.cursor<guide.steps.length)runGuideStep(true);
     }else{
       for(let buyer=0;buyer<R.BUYERS;buyer++)state=R.refuse(state,buyer,true);
-      while(canHunt(state))state=R.marketWave(state,price,regulation,turn++,{fund:false}).state;
-      quietTarget??=Math.min(R.INITIAL,state.population+(route()==='refuse'?1:3));
-      while(canRecover())state=R.marketWave(state,price,regulation,turn++,{fund:false}).state;
+      while(stopTrial.rounds<STOP_ROUNDS&&state.population>0){state=R.marketWave(state,0,regulation,turn++,{fund:false}).state;stopTrial.rounds++;}
     }
     visualState=state;scene.render(state);scene.setMarket(state.refused.every(Boolean)?0:price);
     scene.setActive(true);$('.trade-status',scene.root).textContent=guide?.comparison?T(`${guide.cohort?'New':'First'} result: ${livesRemaining(state.population)}.`,`${guide.cohort?'调整后':'第一次'}的结果：${livesRemaining(state.population)}。`):T(`Result: ${livesRemaining(state.population)}.`,`结果：${livesRemaining(state.population)}。`);
@@ -514,7 +538,7 @@
       clearNarration(true);scenes[route()]?.setActive(false);
       const center=$('.narration-center',activePage());if(center)delete center.dataset.departing;
       const complete=()=>{navigationPending=false;showPage(index);};
-      if(route()==='pressure'&&routes[index]==='refuse'&&window.SketchMotion?.transition({rewind:true},complete))return;
+      if(routes[index]==='refuse'&&window.SketchMotion?.transition({rewind:true},complete))return;
       complete();
     };
     if(heldResult){
@@ -532,8 +556,8 @@
     const eligible=record=>{const settings=record?.settings?.flat();return settings?.length&&settings[0].price>0&&settings.every(item=>item.price===settings[0].price&&item.regulation===0);};
     const prior=next==='guard'&&previous==='price'&&guide?.done?[...guide.results].reverse().find(eligible):null;
     const baseline=prior?{state:copy(prior.state),settings:prior.settings.map(wave=>wave.map(item=>({...item}))),positions:guide.positions}:null;
-    // Optional experiments never revive an extinct population on navigation.
-    refusalFromPressure=false;
+    // The stop-buying chapter explicitly branches from a saved earlier moment.
+    refusalFromPressure=next==='refuse';stopTrial=null;
     transitioning=true;stopAuto();clearNarration(true);instantResult=false;refusalConclusion=null;tradeConclusionRead=false;queuedPage=null;paused=false;guide=null;quietTarget=null;
     window.EndingChoice?.destroy();
     Object.values(scenes).forEach(scene=>{scene.setActive(false);scene.cancel();});
@@ -542,7 +566,7 @@
     if(['start','trade'].includes(next))freshWorld();
     if(next==='lab'){freshWorld(labRestart?.price??100,labRestart?.regulation??0);labStarted=Boolean(labRestart);}
     if(next==='choice'&&!endingCompleted&&state.population===0)endingPopulation=0;
-    if(next==='start'){smallSettings={price:100,regulation:0};endingCompleted=false;endingPopulation=null;}
+    if(next==='start'){smallSettings={price:100,regulation:0};endingCompleted=false;endingPopulation=null;stopCheckpoint=null;}
     if(next==='small')freshWorld(smallSettings.price,0);
     if(isComparison(next))freshWorld(price,next==='price'?0:regulation);
     if(next==='guard'&&!baseline)freshWorld(500,0);
@@ -551,13 +575,18 @@
     if(next==='demand')freshWorld(price,regulation);
     if(next==='pressure'){
       if(previous!=='pressure'||!pressureOrigin)pressureOrigin={state:copy(state),turn,positions:lifePositions,price:completedSettings?.price??price,regulation:completedSettings?.regulation??regulation};
-      freshWorld(500,500);
+      freshWorld(500,500);stopCheckpoint=null;
     }
-    if(refusalFromPressure){state=copy(pressureOrigin.state);price=pressureOrigin.price;regulation=pressureOrigin.regulation;turn=pressureOrigin.turn;}
+    if(refusalFromPressure){
+      stopCheckpoint??=fallbackCheckpoint();
+      state=copy(stopCheckpoint.state);price=500;regulation=500;turn=stopCheckpoint.turn;
+      let continued=copy(state);for(let i=0;i<STOP_ROUNDS;i++)continued=R.marketWave(continued,500,500,turn+i,{fund:i>0}).state;
+      stopTrial={started:false,rounds:0,quietRead:false,continued};
+    }
     visualState=state;controls();
     if(scenes[next]){
       scenes[next].setPaused(false);scenes[next].render(state);scenes[next].setRecoveryMode(false);scenes[next].setParameters(price,regulation);scenes[next].setActive(true);
-      if(next==='refuse')scenes[next].roaming.restore(refusalFromPressure?pressureOrigin.positions:lifePositions);
+      if(next==='refuse'&&stopCheckpoint.positions)scenes[next].roaming.restore(stopCheckpoint.positions);
     }
     if(guided.includes(next)){
       guide=makeGuide(next);guide.positions=scenes[next].roaming.snapshot();
@@ -583,13 +612,30 @@
     if(next==='trade')narrate($('[data-origin-caption]'),T('Drag her coin\ninto the market.','把她手里的钱，\n拖进市场。'),'action');
     if(next==='lab')narrate($('[data-lab-caption]'),labRestart?T('Back to 40 lives.\nSame settings. A fresh start.','回到 40 个生命。\n参数不变，重新开始。'):T('A fresh start with 40 lives.\nDrag either coloured dot.','重新从 40 个生命开始。\n拖动彩色圆点，看看变化。'),labRestart?'beat':'action');
     if(next==='pressure')narrate($('[data-pressure-caption]'),T('Now raise both to the maximum.\nWhat if buying continues?','现在，把价格和监管都拉满。\n如果购买一直继续呢？'),'beat',{detail:T('A model scenario, not a forecast. Offer 500; enforcement 500 intercepts 85%. Up to 120 rounds, or until no lives remain.','这是模型情景，不是现实预测。价格 500；监管 500 代表拦下 85%。最多 120 轮，生命归零则结束。')});
-    if(next==='refuse')narrate($('[data-refusal-caption]'),refusalFromPressure?T(`Back to ${state.population} lives.\nThis time, the buyers stop.`,`回到还有 ${state.population} 个生命的时候。\n这一次，买家停止购买。`):T('What if the buyers stop?','如果买家停止购买呢？'),'beat',{detail:T('The remaining money can still fund a hunt. Watch it run out.','剩下的钱仍能吸引捕猎，看看钱耗尽后会怎样。')});
-    if(next==='evidence')queueEvidenceReveal();
+    if(next==='refuse'){
+      narrate($('[data-refusal-caption]'),T('What if we stop earlier?','如果更早停止购买呢？'),'result',{manual:true,lead:true,
+        detail:T('An alternate timeline: back to round 25, with '+state.population+' lives and '+state.marketBalance+' in the market. Enforcement stays at 500. Lost lives are not revived.','另一条时间线：回到第 25 轮，还有 '+state.population+' 个生命、市场余额 '+state.marketBalance+'。监管仍为 500，不是让失去的生命复活。')});stats();
+    }
+    if(next==='evidence'){
+      const table=$('[data-sensitivity-results]');
+      if(table&&!table.children.length){
+        for(const interception of [.85,.95,1]){
+          let sample=R.initialState();for(let i=0;i<PRESSURE_ROUNDS;i++)sample=R.marketWave(sample,500,500,i,{interception}).state;
+          const row=document.createElement('tr');
+          for(const value of [Math.round(interception*100)+'%',String(sample.population)]){const cell=document.createElement('td');cell.textContent=value;row.appendChild(cell);}table.appendChild(row);
+        }
+      }
+      queueEvidenceReveal();
+    }
     scheduleAuto(guide?850:450);
   }
   $$('[data-go]').forEach(button=>button.addEventListener('click',()=>{
     if(navigationPending||transitioning||queuedPage!==null)return;
     const next=Number(button.dataset.go);
+    if(route()==='refuse'&&button.classList.contains('next-button')){
+      if(!stopTrial?.started){stopTrial.started=true;clearNarration();stats();scheduleAuto(100);return;}
+      if(stopTrial.rounds>=STOP_ROUNDS&&!busy){navigatePage(endingCompleted?13:12);return;}
+    }
     // Finishing the free experiment settles only its current round, even when paused.
     // There is no queued wait and no unseen next round before the final choice.
     if(route()==='lab'&&next===routes.indexOf('choice')){
