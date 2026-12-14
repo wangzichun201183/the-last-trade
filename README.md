@@ -45,6 +45,6 @@ GitHub Pages export prepared on 2026-12-14 from the existing published website s
 
 ## Experience update · 2026-12-14
 
-The required story now contains one purchase, one controlled price comparison, and a final choice. Enforcement, the bounded high-demand scenario, stopping purchases and real-world evidence are optional. Preview never changes wildlife; settings stay locked during a run. Model assumptions are distinguished from empirical sources.
+The main story follows a purchase, a controlled price comparison, an enforcement comparison, a maximum-offer and maximum-enforcement scenario, and a final choice. The enforcement comparison reuses a valid earlier baseline. Free experiments, stopping purchases and real-world evidence remain optional. Preview never changes wildlife; settings stay locked during a run. Model assumptions are distinguished from empirical sources.
 
 Real user testing is pending. [Bilingual five-person test kit](https://wangzichun201183.github.io/the-last-trade/user-test.html) · [Blank anonymous results sheet](./user-test-results.csv). Automated checks do not substitute for participant feedback.

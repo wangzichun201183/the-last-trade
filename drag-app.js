@@ -454,7 +454,7 @@
         $('[data-guide-result]',activePage()).hidden=true;
         guideCopy(T('Scenario result','情景结果'),T(`Round ${turn}: ${state.population} lives remain.`,`第 ${turn} 轮：剩下 ${state.population} 个生命。`));
         current.extinctionRead=state.population>0;
-        current.conclusion={id:++conclusionSerial,read:false,lead:true,text:state.population===0?T('In this model, losses outpaced recovery.','在这个模型中，损失超过了恢复。'):T(`${state.population} lives remain after ${turn} rounds.`,`${turn} 轮后，仍有 ${state.population} 个生命。`),detail:T('This outcome depends on the assumed 85% interception limit and slow reproduction. It is not a prediction that enforcement must fail.','结果取决于拦截上限 85% 和缓慢繁殖的假设，并不意味着现实中的监管必然失败。')};
+        current.conclusion={id:++conclusionSerial,read:false,lead:true,text:state.population===0?T('Enforcement reduced the losses.\nContinued buying still drove this population to zero.','监管减少了损失。\n但持续购买，仍让这组生命归零。'):T(`${state.population} lives remain after ${turn} rounds.`,`${turn} 轮后，仍有 ${state.population} 个生命。`),detail:T('This outcome depends on the assumed 85% interception limit and slow reproduction. It is not a prediction that enforcement must fail.','结果取决于拦截上限 85% 和缓慢繁殖的假设，并不意味着现实中的监管必然失败。')};
       }
       if(key==='demand')guideCopy(T('No buyers left','不再有人购买'),T('The hunt stops. The empty spaces remain.','捕猎停了，空位还在。'));
       if(key==='timing')guideCopy(T('Both stopped. Different outcomes.','都停止了，结果却不同。'),T('Same rules. Two rounds apart.','相同的规则，只差两轮。'));
@@ -572,7 +572,7 @@
     if(isComparison(next))comparisonPrompt();
     if(next==='trade')narrate($('[data-origin-caption]'),T('Drag her coin\ninto the market.','把她手里的钱，\n拖进市场。'),'action');
     if(next==='lab')narrate($('[data-lab-caption]'),labRestart?T('Back to 40 lives.\nSame settings. A fresh start.','回到 40 个生命。\n参数不变，重新开始。'):T('A fresh start with 40 lives.\nDrag either coloured dot.','重新从 40 个生命开始。\n拖动彩色圆点，看看变化。'),labRestart?'beat':'action');
-    if(next==='pressure')narrate($('[data-pressure-caption]'),T('A what-if scenario, not a forecast.','这是一个假设情景，不是现实预测。'),'beat',{detail:T('Offer 500. Enforcement 500 means 85% intercepted in this model. Run for up to 120 rounds, or until no lives remain.','出价 500，监管 500 在模型中代表拦下 85%。最多运行 120 轮，或在生命归零时结束。')});
+    if(next==='pressure')narrate($('[data-pressure-caption]'),T('Now raise both to the maximum.\nWhat if buying continues?','现在，把价格和监管都拉满。\n如果购买一直继续呢？'),'beat',{detail:T('A model scenario, not a forecast. Offer 500; enforcement 500 intercepts 85%. Up to 120 rounds, or until no lives remain.','这是模型情景，不是现实预测。价格 500；监管 500 代表拦下 85%。最多 120 轮，生命归零则结束。')});
     if(next==='refuse')narrate($('[data-refusal-caption]'),refusalFromPressure?T(`Back to ${state.population} lives.\nThis time, the buyers stop.`,`回到还有 ${state.population} 个生命的时候。\n这一次，买家停止购买。`):T('What if the buyers stop?','如果买家停止购买呢？'),'beat',{detail:T('The remaining money can still fund a hunt. Watch it run out.','剩下的钱仍能吸引捕猎，看看钱耗尽后会怎样。')});
     if(next==='evidence')queueEvidenceReveal();
     scheduleAuto(guide?850:450);
