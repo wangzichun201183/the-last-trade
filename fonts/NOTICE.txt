@@ -1,0 +1,9 @@
+Last Trade Hand is a web-only subset of LXGW WenKai (Regular and Medium).
+Original font: https://github.com/lxgw/LxgwWenKai
+Copyright 2021-2026 LXGW; Copyright 2020 The Klee Project Authors.
+Licensed under SIL Open Font License 1.1. See OFL.txt in this directory.
+
+Changes: only the characters used by this site are retained, converted to
+WOFF2, and renamed to Last Trade Hand. Glyph designs have not been edited.
+The original copyright and license metadata remain embedded in both fonts.
+Regenerate with scripts/subset-fonts.py when new Chinese text is added.
