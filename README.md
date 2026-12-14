@@ -6,8 +6,8 @@ A hand-drawn, bilingual interactive story about how consumer demand fuels wildli
 
 ## Play
 
-- [English](./index.html)
-- [简体中文](./zh.html)
+- [English](https://wangzichun201183.github.io/the-last-trade/)
+- [简体中文](https://wangzichun201183.github.io/the-last-trade/zh.html)
 
 ## GitHub Pages
 
