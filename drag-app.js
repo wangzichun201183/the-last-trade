@@ -215,7 +215,7 @@
     // Allow time to find the central message before reading it; comparisons need longer.
     const detailed=Boolean(options.detail)||options.values?.length>1;
     const readingDuration=Math.min(detailed?12000:9000,Math.max(detailed?9000:6000,readingLength*100));
-    const cue=narrationCue={node,signature,manual:Boolean(options.manual),scene:scenes[route()],extinctionPage:kind==='extinction'?activePage():null,blocked:kind==='beat'||kind==='result'||kind==='extinction',pauseWithScene:kind==='extinction',onComplete:options.onComplete,onDismiss:options.onDismiss,timer:null,remaining:kind==='extinction'?650:readingDuration,started:0};
+    const cue=narrationCue={node,signature,manual:Boolean(options.manual),scene:scenes[route()],extinctionPage:kind==='extinction'?activePage():null,blocked:kind==='beat'||kind==='result'||kind==='extinction',pauseWithScene:kind==='extinction',onComplete:options.onComplete,onDismiss:options.onDismiss,timer:null,remaining:kind==='extinction'?650:(options.duration??readingDuration),started:0};
     cue.page=activePage();cue.aim=options.aim;
     cue.page.dataset.reading=options.aim||kind;
     if(kind==='result'&&text&&(!options.manual||!options.id))cue.page.dataset.leadIn='true';
@@ -458,9 +458,22 @@
       note.hidden=true;if(narrationCue?.node===note)clearNarration();
     }else{
       note.hidden=false;
+      // Keep the question in focus across stats updates, then reveal the target.
+      const phase=current.awaitingSecond?'second':'first';
+      if(current.asking&&narrationCue?.node===note)return;
+      if(!finished&&!transitioning&&!navigationPending&&!current[phase+'Asked']){
+        current[phase+'Asked']=true;
+        const question=baseline?T('How many animals survive without enforcement?','没有监管，野外能留下多少生命？')
+          :route()==='guard'?T('At the same price, how many more poachers can stronger enforcement stop?','出价不变，加强监管能多拦下多少偷猎者？')
+          :current.awaitingSecond?T('If only the price changes, how many animals survive the same six rounds?','只换出价，同样六轮后，能留下多少生命？')
+          :T('Will a higher offer draw more people into poaching?','买家出价越高，会有更多人去偷猎吗？');
+        instantResult=false;current.asking=true;
+        narrate(note,question,'beat',{id:phase,duration:Math.max(4000,question.length*70),onDismiss:()=>{current.asking=false;}});
+        return;
+      }
       if(finished&&current.conclusion)showConclusion(note,current.conclusion);
-      else if(baseline)narrate(note,T('How many survive the first six rounds?','前六轮能留下多少生命？'),'action',{aim:'run'});
-      else if(current.awaitingSecond)narrate(note,route()==='guard'?T('Drag the blue dot to change enforcement.','价格不变，拖动蓝点调节监管。'):T('Drag the gold dot to try a different price.','拖动金色圆点，换个出价。'),'action',{aim:'slider'});
+      else if(baseline)narrate(note,T('Run six rounds without enforcement.','先试六轮无监管。'),'action',{aim:'run'});
+      else if(current.awaitingSecond)narrate(note,route()==='guard'?T('Drag the blue dot to change enforcement.','拖动蓝点调节监管。'):T('Drag the gold dot to try a different price.','拖动金色圆点，换个出价。'),'action',{aim:'slider'});
       else narrate(note,T('Drag the gold dot to set your price.','拖动金色圆点，决定出价。'),'action',{aim:'slider'});
     }
     $$('[data-parameter]',page).forEach(input=>input.setAttribute('aria-describedby',current.preview?input.id+'-preview-hint':note.id));
@@ -616,7 +629,7 @@
     }
     visualState=state;scene.render(state);scene.setMarket(state.refused.every(Boolean)?0:price);
     scene.setActive(true);$('.trade-status',scene.root).textContent=guide?.comparison?T(`${guide.cohort?'New':'First'} result: ${livesRemaining(state.population)}.`,`${guide.cohort?'调整后':'第一次'}的结果：${livesRemaining(state.population)}。`):T(`Result: ${livesRemaining(state.population)}.`,`结果：${livesRemaining(state.population)}。`);
-    transitioning=false;stats();const parameter=$(`[data-parameter="${activePage().dataset.nextAction}"]`,activePage()),focusTarget=guide?.done||route()==='refuse'?$('.next-button',activePage()):guide?.awaitingSecond?parameter:narrationCue?.node;if(focusTarget&&!focusTarget.hidden){if(focusTarget===narrationCue?.node)focusTarget.tabIndex=-1;focusTarget.focus({preventScroll:true});}
+    transitioning=false;stats();const parameter=$(`[data-parameter="${activePage().dataset.nextAction}"]`,activePage()),focusTarget=guide?.done||route()==='refuse'?$('.next-button',activePage()):guide?.awaitingSecond&&!guide.asking?parameter:narrationCue?.node;if(focusTarget&&!focusTarget.hidden){if(focusTarget===narrationCue?.node)focusTarget.tabIndex=-1;focusTarget.focus({preventScroll:true});}
   }
   function populationArt(){
     const hole='<path d="M60 13L104 46L86 99L33 99L14 46Z" fill="none" stroke="#b8c9b2" stroke-width="3" stroke-dasharray="6 6"/>';
@@ -689,7 +702,7 @@
     }
     visualState=state;controls();
     if(scenes[next]){
-      scenes[next].setPaused(false);scenes[next].render(state);scenes[next].setRecoveryMode(false);scenes[next].setParameters(price,regulation);scenes[next].setActive(true);
+      scenes[next].setPaused(false);scenes[next].render(state);scenes[next].setRecoveryMode(false);if(next!=='pressure')scenes[next].setParameters(price,regulation);scenes[next].setActive(true);
       if(next==='refuse'&&stopCheckpoint.positions)scenes[next].roaming.restore(stopCheckpoint.positions);
     }
     if(guided.includes(next)){
@@ -715,7 +728,15 @@
     if(isComparison(next))comparisonPrompt();
     if(next==='trade')narrate($('[data-origin-caption]'),T('Drag the coin into the bowl.','把金币拖进碗里。'),'action',{aim:'coin'});
     if(next==='lab')narrate($('[data-lab-caption]'),labRestart?T('Start again with 40 animals.','重新从 40 个生命开始。'):T('Drag either dot. Gold for price, blue for enforcement.','拖动金色圆点调价格，蓝色圆点调监管。'),labRestart?'beat':'action',{aim:labRestart?null:'slider'});
-    if(next==='pressure')narrate($('[data-pressure-caption]'),T('Can maximum enforcement keep up with the highest price?','出价一直这么高，监管拉满就够了吗？'),'beat');
+    if(next==='pressure'){
+      const note=$('[data-pressure-caption]');
+      narrate(note,T('The highest price draws the most poachers. Can maximum enforcement keep up over time?','出价最高时，来偷猎的人最多。最严的监管能一直守住野外吗？'),'beat',{
+        onComplete:()=>{
+          scenes.pressure.setParameters(price,regulation);
+          narrate(note,T('Offer 500 · Enforcement 500','出价 500 · 监管 500'),'beat',{duration:2300});
+        }
+      });
+    }
     if(next==='refuse'){
       narrate($('[data-refusal-caption]'),T('What if we stop earlier?','如果更早停止购买呢？'),'result',{manual:true,lead:true,
         detail:T('An alternate timeline · Round 25 · '+state.population+' animals · '+state.marketBalance+' in the market','另一条时间线 · 第 25 轮 · '+state.population+' 个生命 · 市场余额 '+state.marketBalance)});stats();
