@@ -353,3 +353,138 @@
 .evidence-more summary{display:inline-block;padding:12px 20px;border:2px solid var(--ink);border-radius:9px;cursor:pointer;font-size:20px;background:white;box-shadow:2px 4px 0 #3333}
 .evidence-page .evidence-more>.reality-fact{min-height:0;padding:28px 0;margin:0;opacity:1;transform:none}
 @media(max-width:600px){.page .narration-center>.page-navigation{gap:9px}.comparison-review{font-size:17px}.evidence-page .reality-facts.scroll-led>.reality-fact{min-height:58svh}}
+
+/* Cast and props introduce the three roles before the first purchase. */
+.page.gift-cover{min-height:100svh;padding:54px 18px 32px;position:relative;gap:0}
+.gift-cover .language-switch{position:absolute;top:13px;right:20px;margin:0;gap:6px;font-size:17px}
+.gift-cover .language-switch a{padding:4px 8px;text-decoration:none}
+.gift-cover h1#cover-title{font-size:clamp(46px,min(8vw,11vh),86px);line-height:1.15;letter-spacing:-.035em;margin:0;transform:rotate(-1.4deg);color:#25392d}
+.gift-cover #cover-title .sketch-flourish{width:44%;height:20px;stroke:#63ac72;margin:-2px auto 0}
+.gift-cover #hero-art.story-cast{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(95%,840px);margin:clamp(28px,6svh,66px) auto clamp(22px,4.5svh,48px);line-height:1.25}
+.story-cast figure{margin:0;min-width:0;display:flex;flex-direction:column;align-items:center}
+.story-cast [data-cast]{position:relative;width:clamp(64px,min(15vw,19vh),154px);aspect-ratio:12/13}
+.story-cast [data-cast]::before{content:'';position:absolute;bottom:-3%;left:9%;width:86%;height:10%;border-radius:50%;background:#edf2ea;transform:rotate(-2deg)}
+.story-cast [data-cast]>svg{position:relative;display:block;width:100%;height:auto;overflow:visible}
+.story-cast [data-cast]>svg+svg{position:absolute}
+.story-cast [data-cast] .poly-coin{width:39%;top:33%;right:-17%;transform:rotate(12deg)}
+.story-cast [data-cast] .poly-net{width:62%;right:-38%;top:-1%;transform:rotate(170deg)}
+.story-cast [data-cast] .cast-grass{width:150%;bottom:-3%;left:-25%}
+.story-cast figcaption{margin-top:17px;font-size:clamp(19px,2.3vw,29px);font-weight:700;white-space:nowrap;transform:rotate(-1deg);color:#2b709c}
+.story-cast figure:nth-child(2) figcaption{color:#996412;transform:rotate(1.2deg)}
+.story-cast figure:last-child figcaption{color:#278152}
+.page.gift-cover .start-button{font-size:clamp(21px,2.6vw,28px);padding:12px 33px}
+@media(prefers-reduced-motion:no-preference){
+ .story-cast [data-cast]>.poly-character{transform-origin:50% 95%;animation:cast-bob 3.5s ease-in-out infinite}
+ .story-cast [data-cast="seller"]>.poly-character{animation-delay:-1.4s}
+ .story-cast [data-cast="life"]>.poly-character{animation-delay:-2.3s;animation-duration:2.8s}
+ .story-cast .poly-eyes{transform-box:fill-box;transform-origin:center;animation:poly-gentle-blink 5.3s ease-in-out infinite}
+ .story-cast [data-cast="seller"] .poly-eyes{animation-delay:-3s}
+ .story-cast [data-cast="life"] .poly-eyes{animation-delay:-1.6s}
+}
+@keyframes cast-bob{0%,100%{transform:rotate(-2deg)}50%{transform:translateY(-3%) rotate(2.5deg)}}
+@media(max-width:600px){
+ .gift-cover .language-switch{right:12px;top:9px;font-size:16px}
+ .gift-cover h1#cover-title{font-size:clamp(37px,10.5vw,56px)}
+ .gift-cover #hero-art.story-cast{width:100%;margin:6svh auto}
+ .story-cast [data-cast]{width:18vw}
+ .story-cast figcaption{font-size:clamp(16px,4.4vw,22px);margin-top:12px}
+}
+
+/* A single reading plane, anchored to the viewport. Controls keep their
+   layout so that picking up a handle never moves it under the pointer. */
+.page :is(.controls,.control-label,.slider-value,.fixed-price,.pressure-settings,.experiment-actions,.board-bar,.polygon-scene,.trade-market-label,.trade-market-balance,.trade-drag-hint,.page-navigation),.ending>:is(.sources,.plain-button,#ending-art){transition:opacity .32s ease,visibility 0s}
+.page[data-reading] :is(.board-bar,.pressure-settings,.trade-market-label,.trade-market-balance,.trade-drag-hint,.rule-chain,.control-description),
+.page[data-reading="slider"] :is(.control-label,.slider-value,.fixed-price,.slider-drag-cue),
+.page[data-reading]:not([data-reading="slider"]) .controls,
+.page[data-reading]:not([data-reading="run"])>.experiment-actions:not(:focus-within),
+.page[data-reading]:not([data-reading="result"]) .page-navigation:not(:focus-within),
+.ending[data-reading]>:is(.sources,.plain-button):not(:focus-within){opacity:0!important;visibility:hidden;pointer-events:none;transition:opacity .28s ease,visibility 0s .28s}
+.page[data-reading="slider"] :is(.control-label,.slider-value){visibility:visible}
+.page[data-reading]:not([data-reading="coin"]):not([data-reading="extinction"]) .polygon-scene,
+.ending[data-reading] #ending-art{opacity:.095;pointer-events:none}
+.page[data-reading="coin"] .trade-life-grid{opacity:.25}
+.page[data-reading="coin"] .trade-coin{filter:drop-shadow(0 0 7px #f4c143)}
+.page[data-reading="coin"] .trade-market{opacity:1}
+.page[data-reading="slider"] .slider-drag-cue{display:none}
+.page .narrator-line.scene-narration{border:0;box-shadow:none;outline:none}
+.page .scene-narration .narration-headline{font-size:clamp(28px,3.5vw,44px);line-height:1.32;text-wrap:balance}
+.page .scene-narration[data-narration-kind="action"]{width:max-content;max-width:min(83%,740px);padding:12px 14px}
+.page .scene-narration[data-narration-kind="action"] .narration-headline{font-size:clamp(25px,3.1vw,38px)}
+.page .scene-narration[data-narration-kind="action"]::before{box-shadow:0 0 16px 10px white}
+.page[data-reading="slider"] .scene-narration::before{display:none}
+.page .scene-narration .narration-detail{margin-top:12px;font-size:clamp(17px,1.85vw,22px);text-wrap:balance}
+.page .scene-narration .narration-values{margin:22px auto 0}
+.page .narration-center[data-next-action="result"]{pointer-events:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.page .narration-center[data-next-action="result"]>.scene-narration{padding:12px 18px}
+.page .narration-center[data-next-action="result"]>.page-navigation{pointer-events:auto;margin:0 auto 6px}
+.page .narration-center[data-next-action="result"] .narration-value strong{color:#327d49}
+.page .narration-center[data-next-action="result"] .narration-label{font-size:21px}
+.page .narration-center[data-next-action="result"] .narration-condition{color:#363e38}
+.page[data-reading="result"] .board-shell{z-index:30}
+.page .experiment-actions:has(>.experiment-run[hidden]){display:none}
+.page .trade-preview-market .trade-market-label{display:none}
+.instruction-ink{position:fixed;inset:0;pointer-events:none;z-index:80;opacity:0;transition:opacity .24s ease;overflow:hidden}
+.instruction-ink.is-pointing{opacity:1}
+.instruction-ink svg{display:block;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
+@media(prefers-reduced-motion:no-preference){
+ .instruction-ink .ink-tail{stroke-dasharray:1;animation:draw-leader .65s .45s ease-out both}
+ .instruction-ink .ink-tip{animation:reveal-ink .15s 1s both}
+ .page[data-lead-in] .narration-center[data-next-action="result"] .narration-headline{animation:lift-line 1.65s ease-in-out both}
+ .page[data-lead-in] .narration-center[data-next-action="result"] :is(.narration-detail,.narration-timeline,.narration-values,.page-navigation){animation:reveal-ink .35s 1.35s both}
+}
+@keyframes draw-leader{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes reveal-ink{from{opacity:0;pointer-events:none}to{opacity:1}}
+@keyframes lift-line{0%,70%{transform:translateY(var(--lead-shift,0))}100%{transform:translateY(0)}}
+@media(max-width:600px){
+ .page .scene-narration .narration-headline{font-size:clamp(23px,6.6vw,29px)}
+ .page .narration-center[data-next-action="result"]>.scene-narration{padding:10px 4px}
+ .page .narration-center[data-next-action="result"] .narration-label{font-size:18px}
+ .page .scene-narration[data-narration-kind="action"]{max-width:88%;padding:10px 8px}
+ .first-trade.page .scene-narration[data-narration-kind="action"]{max-width:58%}
+ .page .scene-narration .narration-values{gap:24px;margin:11px auto 0}
+}
+@media(max-height:460px){
+ .page .controls:has(.slider-rail){margin-top:0}
+ .page[data-reading="slider"] .scene-narration .narration-headline{font-size:22px}
+ .page .slider-rail{padding-top:30px}
+ .page .slider-fill{top:51px}
+ .page .slider-drag-cue{top:42px}
+ .page.guard-page .controls{gap:2px}
+ .page.guard-page .fixed-price{position:absolute;right:12px;top:5px}
+ .page.guard-page .fixed-price p{font-size:15px}
+ .page.guard-page .fixed-price .metric-value{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){
+ .page[data-reading] *,.instruction-ink{transition:none!important}
+}
+
+/* One fact per viewport, with the full reference material available on request. */
+.evidence-page.page{padding-top:0}
+.evidence-page .reality-facts.scroll-led>.reality-fact{position:relative;min-height:100svh;padding:32px 0;scroll-snap-align:center}
+.evidence-page .reality-facts.scroll-led>.reality-fact:last-child{min-height:89svh}
+.evidence-page .reality-facts .recovery-facts{max-width:100%;gap:clamp(14px,6vw,88px);flex-wrap:nowrap}
+.evidence-page .reality-facts .recovery-fact{min-width:0}
+.evidence-page .reality-facts .recovery-fact .recovery-number{font-size:clamp(40px,7vw,75px);color:#397847}
+.evidence-page .scroll-ink{position:absolute;left:calc(50% - 20px);bottom:8svh;width:40px;fill:none;stroke:#447b51;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:no-preference){html:has(.evidence-page:not([hidden])){scroll-snap-type:y proximity}.scroll-ink{animation:next-fact 1.6s ease-in-out infinite}}
+@keyframes next-fact{50%{transform:translateY(8px)}}
+
+
+/* The gift question has its own frame. Only the requested choice follows it. */
+.gift-cover>:not(.gift-decision){transition:opacity .32s ease,visibility 0s}
+.gift-cover[data-gift]>:not(.gift-decision){opacity:0;visibility:hidden;pointer-events:none;transition:opacity .32s ease,visibility 0s .32s}
+.gift-cover .gift-decision{position:fixed;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);justify-items:center;align-items:center;padding:12px 16px;z-index:5;overflow-y:auto}
+.gift-drawing{width:min(95%,710px);align-self:end;margin-bottom:clamp(10px,4vh,36px);line-height:0}
+.gift-drawing>svg{width:100%;max-height:28svh;overflow:visible}
+.gift-cover .cover-question{font-size:clamp(26px,3.6vw,44px);line-height:1.35;max-width:780px;text-wrap:balance;margin:0;outline:none}
+.gift-decision .start-button{align-self:start;margin-top:clamp(24px,5vh,48px)}
+@media(prefers-reduced-motion:no-preference){
+ .gift-cover[data-gift] .gift-decision{animation:reveal-ink .35s .26s both}
+ .gift-cover[data-gift] .start-button[data-go]{animation:reveal-ink .32s 1.6s both}
+}
+.evidence-page .reality-facts.scroll-led>.reality-fact{scroll-snap-stop:always}
+.evidence-page .reality-facts.scroll-led>.reality-fact:last-child{min-height:82svh}
+.evidence-page .reality-facts.scroll-led .rhino-fact{font-size:clamp(26px,3.6vw,44px);line-height:1.6;font-weight:500;color:#27332d;max-width:760px;margin:0 auto;text-wrap:balance}
+.rhino-fact strong{color:#277347;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.gift-cover>:not(.gift-decision){transition:none!important}}
+html:lang(zh-CN) .rhino-fact>span{display:block}

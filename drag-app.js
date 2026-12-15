@@ -28,7 +28,10 @@
     const cue=document.createElement('span');cue.className='slider-drag-cue';cue.setAttribute('aria-hidden','true');
     cue.innerHTML='<svg viewBox="0 0 112 28" fill="none"><g class="drag-left"><path d="M29 15Q20 12 8 15M15 7L6 15L15 22"/></g><g class="drag-right"><path d="M83 14Q94 17 104 13M97 6L106 13L98 22"/></g></svg>';
     rail.appendChild(cue);
-    const touch=()=>{group.dataset.sliderTouched='true';};
+    const touch=()=>{
+      group.dataset.sliderTouched='true';
+      if(narrationCue?.aim==='slider')clearNarration();
+    };
     input.addEventListener('pointerdown',()=>{if(!input.disabled){if(guide?.comparison)guide.keyboardPreview=false;touch();group.dataset.sliderDragging='true';}});
     input.addEventListener('input',touch);
     input.addEventListener('keydown',event=>{
@@ -53,7 +56,7 @@
       }
       updateParameter({target:$('[data-parameter]',page)},true);
     });
-    const status=document.createElement('p');status.className='experiment-state';status.setAttribute('role','status');status.setAttribute('aria-live','polite');actions.appendChild(status);actions.appendChild(run);$('.controls',page).after(actions);
+    const status=document.createElement('p');status.className='experiment-state sr-only';status.setAttribute('role','status');status.setAttribute('aria-live','polite');actions.appendChild(status);actions.appendChild(run);$('.controls',page).after(actions);
     const review=document.createElement('button');review.type='button';review.className='plain-button comparison-review';review.hidden=true;review.setAttribute('aria-controls',key+'-instruction');review.setAttribute('aria-expanded','false');
     review.addEventListener('click',()=>{
       if(transitioning||navigationPending||!guide?.done||guide.preview||!guide.conclusion?.read)return;
@@ -91,6 +94,50 @@
   }
   function resetSliderGuidance(){sliderGroups.forEach(({group})=>{delete group.dataset.sliderTouched;delete group.dataset.sliderDragging;});}
   window.addEventListener('resize',syncSliderGuidance);
+  // Measure the real controls after layout. A curved ink stroke connects the
+  // sentence to the handle even when a track reflows or starts at either end.
+  const inkLayer=document.createElement('div');
+  inkLayer.className='instruction-ink';inkLayer.setAttribute('aria-hidden','true');
+  document.body.appendChild(inkLayer);
+  let inkFrame=null;
+  function placeInk(){
+    inkFrame=null;
+    const cue=narrationCue;
+    if(!cue?.aim||!cue.node.isConnected||cue.node.dataset.narrationState!=='visible')return;
+    const page=activePage(),text=$('.narration-headline',cue.node)?.getBoundingClientRect();
+    if(!text?.width)return;
+    const targets=cue.aim==='slider'?$$('[data-parameter]',page).filter(input=>!input.disabled):[$(cue.aim==='coin'?'.trade-coin':'.experiment-run',page)];
+    const width=window.innerWidth,height=window.innerHeight;
+    const lines=targets.map((target,i)=>{
+      if(!target)return '';
+      const rect=target.getBoundingClientRect(),slider=cue.aim==='slider';
+      if(!rect.width||!rect.height)return '';
+      const fraction=slider?(Number(target.value)-Number(target.min))/(Number(target.max)-Number(target.min)):.5;
+      const x=rect.left+(slider?19+(rect.width-38)*fraction:rect.width/2),y=rect.top+rect.height/2;
+      if(y<0||y>height)return '';
+      const cx=text.left+text.width/2,cy=text.top+text.height/2;
+      const coin=cue.aim==='coin';
+      const sx=cx+(targets.length>1?(i?1:-1)*text.width*.22:Math.max(-text.width*.25,Math.min(text.width*.25,(x-cx)*.33)));
+      const sy=coin||y<cy?text.top-9:text.bottom+10;
+      const distance=Math.hypot(x-sx,y-sy),r=slider?31:coin?Math.min(25,rect.height/2+2):rect.height/2+9;
+      if(distance<r+12)return '';
+      const bend=Math.min(86,distance*.31);
+      const mx=coin?x:(sx+x)/2+(x<cx?-1:1)*bend,my=coin?Math.max(10,Math.min(y,sy)-Math.max(63,bend*1.6)):(sy+y)/2;
+      const len=Math.hypot(x-mx,y-my),dx=(x-mx)/len,dy=(y-my)/len;
+      const tx=x-r*dx,ty=y-r*dy,angle=Math.atan2(dy,dx)*180/Math.PI;
+      const color=target.dataset.parameter==='regulation'?'#28739e':'#ab7313';
+      const path=coin?`M${sx} ${sy} C${sx+12} ${my} ${mx} ${my} ${tx} ${ty}`:`M${sx} ${sy} Q${mx} ${my} ${tx} ${ty}`;
+      return `<g stroke="${color}" fill="none"><path class="ink-tail" pathLength="1" d="${path}"/><path class="ink-tip" transform="translate(${tx} ${ty}) rotate(${angle})" d="M-15 -10 Q-9 -4 0 0 Q-8 3 -16 10"/></g>`;
+    }).join('');
+    inkLayer.innerHTML=`<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">${lines}</svg>`;
+    inkLayer.classList.add('is-pointing');
+  }
+  function queueInk(){
+    if(narrationCue?.aim&&inkFrame===null&&typeof window.requestAnimationFrame==='function')inkFrame=window.requestAnimationFrame(placeInk);
+  }
+  window.addEventListener('scroll',queueInk,{passive:true});
+  window.addEventListener('resize',queueInk);
+  document.fonts?.ready.then(queueInk);
   // Keep narration outside the scene: pausing the actors must not pause its fade.
   $$('.narrator-line').forEach(node=>{
     const board=$('.board-shell',node.closest('.page'));
@@ -102,6 +149,12 @@
   });
   function clearNarration(reset=false){
     const cue=narrationCue;narrationCue=null;
+    if(cue){
+      delete cue.page.dataset.reading;
+      delete cue.page.dataset.leadIn;
+      inkLayer.classList.remove('is-pointing');
+      inkLayer.innerHTML='';
+    }
     if(cue){window.clearTimeout(cue.timer);cue.node.dataset.narrationState='hidden';if(cue.extinctionPage)cue.extinctionPage.dataset.extinctionPhase='ended';cue.scene?.setPaused(false,'narration');cue.onDismiss?.();}
     if(reset){narrationSeen.clear();pages.forEach(page=>{delete page.dataset.extinctionPhase;delete page.dataset.extinctionPaused;});}
   }
@@ -117,7 +170,7 @@
       }else if(cue.extinctionPage&&cue.node.dataset.narrationState==='entering'){
         cue.node.dataset.narrationState='visible';cue.extinctionPage.dataset.extinctionPhase='visible';cue.remaining=6000;startNarrationTimer(cue);
       }else if(cue.node.dataset.narrationState==='visible'){
-        cue.node.dataset.narrationState='leaving';cue.remaining=360;startNarrationTimer(cue);
+        cue.node.dataset.narrationState='leaving';inkLayer.classList.remove('is-pointing');cue.remaining=360;startNarrationTimer(cue);
       }else{
         const returnFocus=document.activeElement===cue.node;
         clearNarration();cue.onComplete?.();stats();scheduleAuto(180);
@@ -163,6 +216,10 @@
     const detailed=Boolean(options.detail)||options.values?.length>1;
     const readingDuration=Math.min(detailed?12000:9000,Math.max(detailed?9000:6000,readingLength*100));
     const cue=narrationCue={node,signature,manual:Boolean(options.manual),scene:scenes[route()],extinctionPage:kind==='extinction'?activePage():null,blocked:kind==='beat'||kind==='result'||kind==='extinction',pauseWithScene:kind==='extinction',onComplete:options.onComplete,onDismiss:options.onDismiss,timer:null,remaining:kind==='extinction'?650:readingDuration,started:0};
+    cue.page=activePage();cue.aim=options.aim;
+    cue.page.dataset.reading=options.aim||kind;
+    if(kind==='result'&&text&&(!options.manual||!options.id))cue.page.dataset.leadIn='true';
+    if(cue.aim)queueInk();
     if(cue.extinctionPage)cue.extinctionPage.dataset.extinctionPhase='empty';
     if(cue.blocked){stopAuto();cue.scene?.setPaused(true,'narration');}
     startNarrationTimer(cue);
@@ -174,6 +231,10 @@
   function centerNext(ready){
     const center=$('.narration-center',activePage());
     if(center)center.dataset.nextAction=ready?(narrationCue?.node.dataset.narrationKind==='result'?'result':'continue'):'';
+    if(center?.dataset.nextAction==='result'&&activePage().dataset.leadIn){
+      const headline=$('.narration-headline',center);
+      if(headline?.offsetHeight)center.style.setProperty('--lead-shift',Math.max(0,center.clientHeight/2-headline.offsetHeight/2-20)+'px');
+    }
   }
   function metric(selector,value){
     $$(selector,activePage()).forEach(el=>{
@@ -194,7 +255,21 @@
     scene.setRecoveryMode(false);
     scene.playWave(turn++,{fund:false,rapid:true});
   }
-  $('#hero-art').innerHTML=window.GiftStory.cover();
+  // The same three drawings and props appear in the simulation.
+  const giftView=$('.gift-decision'),meetCast=$('[data-meet-cast]');
+  if(giftView){
+    $('.gift-drawing',giftView).innerHTML=window.GiftStory.cover();
+    meetCast.addEventListener('click',()=>{
+      if(route()!=='start'||transitioning||!giftView.hidden)return;
+      pages[0].dataset.gift='true';giftView.hidden=false;
+      $('.cover-question',giftView).focus({preventScroll:true});
+    });
+  }
+  $$('[data-cast]').forEach(el=>{
+    const role=el.dataset.cast;
+    const grass='<svg class="cast-grass" viewBox="0 0 172 45"><path d="M7 34Q10 27 3 21Q15 24 17 34Q16 21 26 13M140 27Q141 19 135 16M149 34Q148 13 160 4M154 34Q160 23 168 24" fill="none" stroke="#529d64" stroke-width="3" stroke-linecap="round"/></svg>';
+    el.innerHTML=Art.character(role,role==='seller'?'neutral':'happy')+(role==='buyer'?Art.coin():role==='seller'?Art.net():grass);
+  });
   $$('[data-intro-character]').forEach(el=>el.innerHTML=Art.character(el.dataset.introCharacter));
   const figure=kind=>Art.character(kind).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'');
   $('[data-mechanism-art="buy"]').innerHTML=window.GiftStory.market();
@@ -221,13 +296,13 @@
       const ready=!stopTrial.started;
       const next=$('.next-button',refusalNav);
       next.hidden=busy||(!ready&&!recoveryDone);
-      next.dataset.label=ready?T('Stop new purchases','现在停止购买'):endingCompleted?T('Back to ending','回到结尾'):T('See the real-world evidence','看看真实世界');
+      next.dataset.label=ready?T('Stop new purchases','现在停止购买'):endingCompleted?T('Back to ending','回到结尾'):T('See the evidence','看看真实记录');
       $('[data-skip]',refusalNav).hidden=ready||recoveryDone;
       if(recoveryDone&&!busy){
         refusalConclusion??={id:++conclusionSerial,read:false,lead:true,
           text:T('Stopping earlier left more lives in the wild.','及时停止购买，留下了更多生命。'),
-          detail:pressureOutcome?.population===0?T(`Both use enforcement 500. The earlier zero was at round ${pressureOutcome.turn}.`,`两组监管均为 500。之前的 0 发生在第 ${pressureOutcome.turn} 轮。`):T('Same saved population, funds and enforcement 500.','相同的存档种群、旧资金，监管均为 500。'),
-          timeline:{start:T('Round 25 · same starting point','第 25 轮 · 同一起点'),duration:T('40 rounds each','各运行 40 轮'),end:T('End of round 64 · compare here','第 64 轮结束 · 在此比较')},
+          detail:pressureOutcome?.population===0?T(`With continued buying, the last animal was lost in round ${pressureOutcome.turn}.`,`持续购买到第 ${pressureOutcome.turn} 轮，最后一个生命才消失。`):T('Enforcement stays at 500.','监管保持在 500。'),
+          timeline:{start:T('Round 25','第 25 轮'),duration:T('40 rounds each','各运行 40 轮'),end:T('End of round 64','第 64 轮结束')},
           values:[{label:T('Buying continues','继续购买'),count:stopTrial.continued.population},{label:T('Buying stops','及时停止购买'),count:state.population}]};
         if(!refusalConclusion.read)showConclusion($('[data-refusal-caption]'),refusalConclusion);
         $('.next-button',refusalNav).hidden=false;
@@ -286,7 +361,7 @@
       else if(state.refused.every(Boolean)){
         if(!canHunt(state)&&!stopTrial.quietRead){
           stopTrial.quietRead=true;
-          narrate($('[data-refusal-caption]'),T('No new poachers can be paid.\nThe survivors have time to recover.','剩余资金已不足以支付捕猎。\n幸存者有了恢复的时间。'),'beat');stats();return;
+          narrate($('[data-refusal-caption]'),T('As the money runs out, the poaching stops.','钱不够了，偷猎也停了。'),'beat');stats();return;
         }
         scene.playWave(turn++,{fund:false,rapid:!canHunt(state)});
       }
@@ -337,7 +412,7 @@
     },
     onPhase(phase){
       if(key!=='trade'||route()!==key)return;
-      if(phase==='finished'&&!tradeConclusionRead)narrate($('[data-origin-caption]'),T('A gift for her.\nAn empty space in the wild.','她收到了礼物。\n野外留下一个空位。'),'result',{id:'gift-result',onDismiss:()=>{tradeConclusionRead=true;}});
+      if(phase==='finished'&&!tradeConclusionRead)narrate($('[data-origin-caption]'),T('Her gift cost one animal its life.','这份礼物的代价，是一个生命。'),'result',{id:'gift-result',onDismiss:()=>{tradeConclusionRead=true;}});
     },
     onVisualState(next){if(route()===key){visualState=next;stats();}},
     onBusyChange(value){if(route()===key){busy=value;stats();if(value)stopAuto();else settled();}}
@@ -374,7 +449,7 @@
     run.hidden=running;
     const stage=$('.experiment-state',page);stage.hidden=finished;stage.textContent=running?T('Running · settings locked','模拟中 · 参数已锁定'):T('Preview · no lives change','预览中 · 不改变生命数量');
     run.classList.toggle('is-primary',!finished);
-    run.textContent=finished?T('Try again','再试一次'):baseline?T('Run without enforcement','先看无监管结果'):current.awaitingSecond||current.done?(route()==='price'?T('Compare these offers','比较两次出价'):T('Compare enforcement','比较监管效果')):T('Try this offer','用这个价格试一次');
+    run.textContent=finished?T('Try again','再试一次'):baseline?T('Run without enforcement','先试无监管'):current.awaitingSecond||current.done?(route()==='price'?T('Compare prices','比较两次出价'):T('Compare enforcement','比较监管效果')):T('Run 6 rounds','模拟 6 轮');
     const review=$('.comparison-review',page);review.hidden=!(finished&&current.conclusion?.read);review.textContent=current.reviewing?T('Close results','收起结果'):T('Review results','回看结果');review.setAttribute('aria-expanded',String(Boolean(current.reviewing)));
     page.dataset.resultPending=String(Boolean(finished&&current.conclusion&&(!current.conclusion.read||current.reviewing)));
     page.dataset.nextAction=running?'watch':finished?'continue':baseline?'run':route()==='price'?'price':'regulation';
@@ -383,9 +458,9 @@
     }else{
       note.hidden=false;
       if(finished&&current.conclusion)showConclusion(note,current.conclusion);
-      else if(baseline)narrate(note,T('First, run without enforcement.\nThen try stronger protection.','先看没有监管的结果，\n再增加监管作对比。'),'action');
-      else if(current.awaitingSecond)narrate(note,route()==='guard'?T('Keep the offer. Move the blue slider.\nThen click Compare enforcement.','价格不变，拖动蓝色监管滑条。\n再点「比较监管效果」。'):T('Your first result is saved. Change the offer.\nThen click Compare these offers.','第一次已保存，拖动滑条换个出价。\n再点「比较两次出价」。'),'action',{detail:T('Both runs start with 40 lives and last 6 rounds.','两次都从 40 个生命开始，各运行 6 轮。')});
-      else narrate(note,T('Move the price slider.\nThen click Try this offer.','先拖动价格滑条，\n再点「用这个价格试一次」。'),'action');
+      else if(baseline)narrate(note,T('How many survive the first six rounds?','前六轮能留下多少生命？'),'action',{aim:'run'});
+      else if(current.awaitingSecond)narrate(note,route()==='guard'?T('Drag the blue dot to change enforcement.','价格不变，拖动蓝点调节监管。'):T('Drag the gold dot to try a different price.','拖动金色圆点，换个出价。'),'action',{aim:'slider'});
+      else narrate(note,T('Drag the gold dot to set your price.','拖动金色圆点，决定出价。'),'action',{aim:'slider'});
     }
     $$('[data-parameter]',page).forEach(input=>input.setAttribute('aria-describedby',current.preview?input.id+'-preview-hint':note.id));
   }
@@ -512,7 +587,7 @@
         $('[data-guide-result]',activePage()).hidden=true;
         guideCopy(T('Scenario result','情景结果'),T(`Round ${turn}: ${state.population} lives remain.`,`第 ${turn} 轮：剩下 ${state.population} 个生命。`));
         current.extinctionRead=state.population>0;
-        current.conclusion={id:++conclusionSerial,read:false,lead:true,text:state.population===0?T('Enforcement reduced the losses.\nContinued buying still drove this population to zero.','监管减少了损失。\n但持续购买，仍让这组生命归零。'):T(`${state.population} lives remain after ${turn} rounds.`,`${turn} 轮后，仍有 ${state.population} 个生命。`),detail:T('This outcome depends on the assumed 85% interception limit and slow reproduction. It is not a prediction that enforcement must fail.','结果取决于拦截上限 85% 和缓慢繁殖的假设，并不意味着现实中的监管必然失败。')};
+        current.conclusion={id:++conclusionSerial,read:false,lead:true,text:state.population===0?T('In this model, even 85% interception couldn’t offset continued buying.','在这次模拟中，即使拦下 85% 的偷猎者，持续购买仍让种群走向灭绝。'):T(`${state.population} lives remain after ${turn} rounds.`,`${turn} 轮后，仍有 ${state.population} 个生命。`)};
       }
       if(key==='demand')guideCopy(T('No buyers left','不再有人购买'),T('The hunt stops. The empty spaces remain.','捕猎停了，空位还在。'));
       if(key==='timing')guideCopy(T('Both stopped. Different outcomes.','都停止了，结果却不同。'),T('Same rules. Two rounds apart.','相同的规则，只差两轮。'));
@@ -548,7 +623,10 @@
   }
   function endingArt(){
     endingPopulation??=state.population;
-    window.EndingChoice?.mount({root:$('#ending-art'),population:endingPopulation,completed:endingCompleted,onChoose:()=>clearNarration(),onComplete:()=>{endingCompleted=true;$('#ending-title').textContent=T('A different gift','另一份礼物');if(route()==='choice')narrate($('.ending-main'),T('Refuse illegal wildlife products.\nCut the financial incentive for poaching.','拒绝购买非法野生动物制品。\n切断推动偷猎的利益来源。'),'beat',{lead:true,detail:T('Demand reduction works alongside enforcement, community livelihoods and habitat protection.','减少需求，需要与执法、社区生计和栖息地保护共同推进。')});}});
+    window.EndingChoice?.mount({root:$('#ending-art'),population:endingPopulation,completed:endingCompleted,onChoose:()=>clearNarration(),onComplete:()=>{
+      endingCompleted=true;$('#ending-title').textContent=T('A different gift','另一份礼物');
+      if(route()==='choice')narrate($('.ending-main'),T('Refuse illegal wildlife products to cut funding for poaching.','拒买非法野生动物制品，让偷猎无利可图。'),'beat');
+    }});
     $('#ending-title').textContent=endingCompleted?T('A different gift','另一份礼物'):T('One last choice','最后一个选择');
   }
   function navigatePage(index){
@@ -588,7 +666,10 @@
     if(['start','trade'].includes(next))freshWorld();
     if(next==='lab'){freshWorld(labRestart?.price??100,labRestart?.regulation??0);labStarted=Boolean(labRestart);}
     if(next==='choice'&&!endingCompleted&&state.population===0)endingPopulation=0;
-    if(next==='start'){smallSettings={price:100,regulation:0};endingCompleted=false;endingPopulation=null;stopCheckpoint=null;pressureOutcome=null;}
+    if(next==='start'){
+      if(giftView){giftView.hidden=true;delete pages[0].dataset.gift;}
+      smallSettings={price:100,regulation:0};endingCompleted=false;endingPopulation=null;stopCheckpoint=null;pressureOutcome=null;
+    }
     if(next==='small')freshWorld(smallSettings.price,0);
     if(isComparison(next))freshWorld(price,next==='price'?0:regulation);
     if(next==='guard'&&!baseline)freshWorld(500,0);
@@ -631,12 +712,12 @@
     if(focus){const heading=$('h1,h2',activePage());heading.tabIndex=-1;heading.focus({preventScroll:true});}
     history.replaceState(null,'','#'+routes[index]);transitioning=false;window.SketchMotion?.enter(activePage());stats();
     if(isComparison(next))comparisonPrompt();
-    if(next==='trade')narrate($('[data-origin-caption]'),T('Drag her coin\ninto the market.','把她手里的钱，\n拖进市场。'),'action');
-    if(next==='lab')narrate($('[data-lab-caption]'),labRestart?T('Back to 40 lives.\nSame settings. A fresh start.','回到 40 个生命。\n参数不变，重新开始。'):T('A fresh start with 40 lives.\nDrag either coloured dot.','重新从 40 个生命开始。\n拖动彩色圆点，看看变化。'),labRestart?'beat':'action');
-    if(next==='pressure')narrate($('[data-pressure-caption]'),T('Now raise both to the maximum.\nWhat if buying continues?','现在，把价格和监管都拉满。\n如果购买一直继续呢？'),'beat',{detail:T('A model scenario, not a forecast. Offer 500; enforcement 500 intercepts 85%. Up to 120 rounds, or until no lives remain.','这是模型情景，不是现实预测。价格 500；监管 500 代表拦下 85%。最多 120 轮，生命归零则结束。')});
+    if(next==='trade')narrate($('[data-origin-caption]'),T('Drag the coin into the bowl.','把金币拖进碗里。'),'action',{aim:'coin'});
+    if(next==='lab')narrate($('[data-lab-caption]'),labRestart?T('Start again with 40 animals.','重新从 40 个生命开始。'):T('Drag either dot to change the outcome.','拖动任一圆点，看看结果。'),labRestart?'beat':'action',{aim:labRestart?null:'slider'});
+    if(next==='pressure')narrate($('[data-pressure-caption]'),T('Can maximum enforcement keep up with the highest price?','出价一直这么高，监管拉满就够了吗？'),'beat');
     if(next==='refuse'){
       narrate($('[data-refusal-caption]'),T('What if we stop earlier?','如果更早停止购买呢？'),'result',{manual:true,lead:true,
-        detail:T('An alternate timeline: back to round 25, with '+state.population+' lives and '+state.marketBalance+' in the market. Enforcement stays at 500. Lost lives are not revived.','另一条时间线：回到第 25 轮，还有 '+state.population+' 个生命、市场余额 '+state.marketBalance+'。监管仍为 500，不是让失去的生命复活。')});stats();
+        detail:T('An alternate timeline · Round 25 · '+state.population+' animals · '+state.marketBalance+' in the market','另一条时间线 · 第 25 轮 · '+state.population+' 个生命 · 市场余额 '+state.marketBalance)});stats();
     }
     if(next==='evidence'){
       const table=$('[data-sensitivity-results]');
@@ -747,8 +828,9 @@
       factFrame=null;if(route()!=='evidence')return;
       const height=window.innerHeight;
       $$('.reality-fact',facts).forEach(fact=>{
+        if(fact.parentNode!==facts)return;
         const rect=fact.getBoundingClientRect(),distance=Math.abs(rect.top+rect.height/2-height/2)/height;
-        fact.style.setProperty('--fact-opacity',String(Math.min(1,Math.max(0,(.78-distance)/.46))));
+        fact.style.setProperty('--fact-opacity',String(Math.min(1,Math.max(0,(.5-distance)/.29))));
       });
     });
   }
