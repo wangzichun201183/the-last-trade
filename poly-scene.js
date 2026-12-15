@@ -6,6 +6,23 @@
   const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
   const pose = (x, y, scale = 1, angle = 0) => `translate(${x}px,${y}px) translate(-50%,-50%) scale(${scale}) rotate(${angle}deg)`;
   const emptyLife = '<svg viewBox="0 0 120 130" aria-hidden="true"><path d="M60 13 L104 46 L86 99 L33 99 L14 46 Z" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="6 6" stroke-linejoin="round"/></svg>';
+  // Each tuft has a fixed place, so replaying a comparison never changes the scene.
+  const meadowInk = () => {
+    const tufts = [[4,20],[19,4],[34,15],[50,5],[63,12],[82,6],[94,23],[11,46],[26,33],[45,39],[65,32],[81,43],[95,55],[4,72],[19,64],[35,75],[52,61],[71,75],[86,65],[11,90],[26,95],[46,87],[61,94],[79,89],[93,93]];
+    const blades='<path d="M10 19Q8 10 2 9M10 19Q9 9 12 4M10 19Q13 11 19 10" fill="none" stroke="#88b67b" stroke-width="1.7" stroke-linecap="round"/>';
+    const shapes=tufts.map(([x,y],i)=>{
+      const petals=(i%5===1)?'<path d="M11 5Q4 5 7 1Q8 -1 11 1Q12 -5 16 -2Q18 0 15 2Q21 2 19 6Q18 8 14 6Q12 11 10 8Z" fill="'+(i%2?'#f4c76c':'#eba697')+'"/><circle cx="13" cy="4" r="1.8" fill="white"/>':'';
+      return '<svg class="ink-tuft" viewBox="0 0 21 21" style="left:'+x+'%;top:'+y+'%;animation-delay:-'+(i*1.39%6)+'s;opacity:'+(petals?'.92':'.63')+'">'+blades+petals+'</svg>';
+    });
+    for(const [x,y,d] of [[11,27,1],[60,69,6]])shapes.push('<svg class="wind-stroke" viewBox="0 0 98 28" style="left:'+x+'%;top:'+y+'%;animation-delay:-'+d+'s"><path d="M3 14Q21 8 53 13T78 3Q72 1 73 7M21 21Q33 17 56 21" stroke="#80b597" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>');
+    return shapes.join('');
+  };
+  const marks={
+    deposit:'<path stroke="#e5a72b" d="M-18 3l-8 -4M-12 -9l-5 -9M12 -9l6 -10M19 3l8 -4"/><path fill="#ffd75f" stroke="none" d="M0 -9L2 -14L6 -16L2 -17L0 -22L-2 -17L-6 -16L-2 -14Z"/>',
+    stop:'<path stroke="#448bb1" d="M-6 -13l-5 -9M4 -13l6 -12M10 -6l12 -5M11 5l9 2"/>',
+    birth:'<path stroke="#4d9b63" d="M-19 1l-6 -3M-12 -10l-4 -7M13 -11l6 -7M19 1l6 -3"/><path stroke="#57a367" fill="#b5e094" d="M0 -14Q-12 -15 -11 -24Q-1 -24 0 -14Q0 -26 12 -26Q11 -16 0 -14Z"/>',
+    dust:'<path stroke="#bc9d67" d="M-8 1q-2 -5 3 -5M0 3q1 -4 4 -3M6 -5l2 -1"/>'
+  };
   class DragTradeScene {
     constructor(root, options = {}) {
       this.root = root; this.options = options;
@@ -23,6 +40,8 @@
       for (const [key, selector] of Object.entries({stage:'.drag-trade-stage',grid:'.trade-life-grid',sellerLayer:'.trade-seller-layer',market:'.trade-market',marketCoins:'.trade-market-coins',buyerLayer:'.trade-buyer-layer',moneyLayer:'.trade-money-layer',feedbackLayer:'.trade-feedback-layer',refusalZone:'.trade-refusal-zone',withdrawnZone:'.trade-withdrawn-zone',homeTarget:'.trade-home-target',hint:'.trade-drag-hint',status:'.trade-status'})) this[key] = root.querySelector(selector);
       if (!options.intro) this.market.querySelector('.trade-market-label').remove();
       this.stage.dataset.phase = 'idle';
+      this.meadow=document.createElement('div');this.meadow.className='meadow-ink';
+      this.meadow.setAttribute('aria-hidden','true');this.meadow.innerHTML=meadowInk();this.grid.append(this.meadow);
       this.marketBalanceLabel=document.createElement('span');this.marketBalanceLabel.className='trade-market-balance';this.marketBalanceLabel.setAttribute('aria-hidden','true');this.market.append(this.marketBalanceLabel);
       this.liveFence=document.createElement('div');this.liveFence.className='trade-live-fence';this.liveFence.setAttribute('aria-hidden','true');
       const rail='<svg viewBox="0 0 24 60" preserveAspectRatio="none"><path d="M6 2L17 1L18 58L5 59Z" fill="#dcebf1" stroke="#547f94" stroke-width="2.5" vector-effect="non-scaling-stroke"/><path d="M6 18L17 12M6 40L17 34" fill="none" stroke="#547f94" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>';
@@ -193,6 +212,10 @@
       this.marketBalanceLabel.textContent=String(this.poolFunds);
       this.market.setAttribute('aria-label',T(`Market: ${this.poolFunds} coins.${this._introComplete()?' Gift delivered.':this.options.automatic?'':' Add the selected coin.'}`,`市场：${this.poolFunds} 示意币。${this._introComplete()?'礼物已交付。':this.options.automatic?'':'投入选中的金币。'}`));
       this._paintMoneyStack(this.marketCoins,this.poolFunds);
+      if(this.poolFunds>previous&&this.pending&&this.busy){
+        const p=this._point(this.market);
+        this._ink('deposit',p.x,p.y+this.market.offsetHeight*.15,Math.min(116,this.market.offsetWidth*1.2));
+      }
       if(previous!==this.poolFunds&&this.pending?.dynamic)this._animate(this.marketBalanceLabel,[{opacity:.5},{opacity:1}],180);
     }
     _paintMoneyStack(container,funds){
@@ -243,7 +266,9 @@
         else if (task.id === null) task.id = window.requestAnimationFrame(task.tick);
       }
     }
-    _populationLabel() { this.grid.setAttribute('aria-label',this.state.totalBorn?T(`Lives in the wild: ${this.state.population}. Lost: ${this.state.totalCaptured}. Born: ${this.state.totalBorn}.`,`野外还有 ${this.state.population} 个生命，累计失去 ${this.state.totalCaptured} 个，新生 ${this.state.totalBorn} 个。`):T(`Lives in the wild: ${this.state.population}. Empty spaces: ${40 - this.state.population}.`,`野外还有 ${this.state.population} 个生命，留下 ${40 - this.state.population} 处空缺。`));this.stage.dataset.totalBorn=String(this.state.totalBorn||0); }
+    _populationLabel() {
+      this.grid.style.setProperty?.('--spring', String(.16+.84*Math.min(1,this.state.population/40)));
+      this.grid.setAttribute('aria-label',this.state.totalBorn?T(`Lives in the wild: ${this.state.population}. Lost: ${this.state.totalCaptured}. Born: ${this.state.totalBorn}.`,`野外还有 ${this.state.population} 个生命，累计失去 ${this.state.totalCaptured} 个，新生 ${this.state.totalBorn} 个。`):T(`Lives in the wild: ${this.state.population}. Empty spaces: ${40 - this.state.population}.`,`野外还有 ${this.state.population} 个生命，留下 ${40 - this.state.population} 处空缺。`));this.stage.dataset.totalBorn=String(this.state.totalBorn||0); }
     setRefusalMode(value) {
       this.cancel(); this.refusalMode = Boolean(value); this.stage.classList.toggle('has-refusal', this.refusalMode);
       this.refusalZone.hidden = !this.refusalMode||Boolean(this.options.automatic); this.homeTarget.hidden = !this.refusalMode||Boolean(this.options.automatic); this._paintBuyers(); this._layout();
@@ -422,7 +447,19 @@
     }
     _publish(state) { this.options.onVisualState?.(this._copy(state)); }
     _current(entry) { return Boolean(entry && this.pending === entry.batch); }
-    _phase(entry, phase) { entry.phase=phase; if(entry.actor)entry.actor.dataset.phase=phase; this.stage.dataset.phase=phase; this.options.onPhase?.(phase); }
+    _ink(kind,x,y,span){
+      if(reduced.matches||!this.active||this.paused||this.finalFocus||this.destroyed||!this.pending||
+        !Number.isFinite(x+y+span)||this._timeScale()<.28||this.feedbackLayer.childElementCount>48)return;
+      const bit=document.createElement('span');
+      bit.className='field-ink';bit.style.width=span+'px';
+      bit.innerHTML='<svg aria-hidden="true" viewBox="-36 -36 72 72" fill="none" stroke-linecap="round" stroke-width="2.8">'+marks[kind]+'</svg>';
+      this.feedbackLayer.append(bit);
+      const dust=kind==='dust',dy=dust?5:kind==='birth'?14:4;
+      this._animate(bit,[{transform:pose(x,y,.56),opacity:0},{transform:pose(x,y-dy*.3,1),opacity:dust ? .6 : 1,offset:.3},{transform:pose(x,y-dy,1.26),opacity:0}],dust?310:kind==='birth'?820:550,{remove:true,easing:'ease-out'});
+    }
+    _phase(entry, phase) {
+      if(phase==='blocked'&&entry.hunter)this._ink('stop',entry.hunter.x-entry.width*.43,entry.hunter.y,Math.min(68,entry.width*1.4));
+      entry.phase=phase; if(entry.actor)entry.actor.dataset.phase=phase; this.stage.dataset.phase=phase; this.options.onPhase?.(phase); }
     _intermediate(pending) {
       const batch=pending.batch;if(this.pending!==batch)return;
       const next = this._copy(batch.before),lifted=batch.entries.reduce((sum,entry)=>sum+entry.lifted,0);
@@ -451,6 +488,13 @@
     }
     _placeHunter(pending, x, y) {
       x = clamp(x, pending.width / 2, this.stage.clientWidth - pending.width / 2); y = clamp(y, pending.height / 2, this.stage.clientHeight - pending.height / 2);
+      if(!reduced.matches&&!this.finalFocus&&(pending.phase==='pursuit'||pending.phase==='retreat')){
+        const now=performance.now();
+        if(!pending.print||now-pending.print.time>125&&Math.hypot(x-pending.print.x,y-pending.print.y)>14){
+          this._ink('dust',x+Math.sign(pending.hunter.x-x)*pending.width*.32,y+pending.height*.43,Math.min(64,pending.width*1.2));
+          pending.print={x,y,time:now};
+        }
+      }
       pending.hunter.x = x; pending.hunter.y = y; pending.actor.style.transform = pose(x, y);
       const field = this._sceneRect(this.grid), stage = this._sceneRect(this.stage);
       if(pending.kind==='traded')this.roaming.setThreat({ x: x - field.left + stage.left, y: y - field.top + stage.top, target: pending.target },pending);
@@ -1072,6 +1116,7 @@
       memory.style.transform=pose(origin.x,origin.y);memory.style.width=`${cell.offsetWidth}px`;memory.style.height=`${cell.offsetHeight}px`;this.grid.append(memory);
       this.lifeMemories.push({node:memory,x:origin.x/this.roaming.width,y:origin.y/this.roaming.height});
       this._paintCell(cell,true);cell.classList.add('is-newborn');cell.dataset.age='young';
+      const sprout=this._point(cell);this._ink('birth',sprout.x,sprout.y,Math.max(44,cell.offsetWidth*1.8));
       pending.growth=cell.querySelector('.trade-life-growth');pending.growth.style.transform='scale(.48)';pending.growth.style.opacity='.2';
       pending.born=true;pending.birthOrigin=origin;pending.birthPoint=point;return true;
     }
