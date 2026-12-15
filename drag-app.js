@@ -657,7 +657,22 @@
     const hole='<path d="M60 13L104 46L86 99L33 99L14 46Z" fill="none" stroke="#b8c9b2" stroke-width="3" stroke-dasharray="6 6"/>';
     return '<svg viewBox="0 0 440 270" aria-hidden="true">'+Array.from({length:40},(_,i)=>`<g transform="translate(${12+i%8*53},${8+Math.floor(i/8)*52}) scale(.4)">${i<state.population?Art.character('life'):hole}</g>`).join('')+'</svg>';
   }
+  // Reuse the existing disclosure and controls so navigation stays intact.
+  const more=$('.explore-more',pages[13]);
+  if(more){
+    const actions=$('.explore-actions',more);
+    const evidence=$('[data-go="12"]',pages[13]);
+    $('summary',more).textContent=T('More','更多');
+    if(evidence)actions.appendChild(evidence);
+    for(const item of $$('.sources',pages[13])){
+      if(item!==more)more.appendChild(item);
+    }
+  }
   function endingArt(){
+    if(more){
+      more.open=false;
+      $$('details',more).forEach(item=>{item.open=false;});
+    }
     endingPopulation??=state.population;
     window.EndingChoice?.mount({root:$('#ending-art'),population:endingPopulation,completed:endingCompleted,previousOutcome:endingOutcome,onRetry:()=>{clearNarration(true);endingCompleted=false;endingOutcome=null;endingArt();document.querySelector('.ending-choice-action')?.focus({preventScroll:true});},onChoose:()=>clearNarration(true),onComplete:(outcome)=>{
       endingCompleted=true;endingOutcome=outcome;$('#ending-title').textContent=outcome?.wildlife?T('The cost of a souvenir','纪念品的代价'):T('A different gift','另一份礼物');
