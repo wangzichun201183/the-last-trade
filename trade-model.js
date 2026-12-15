@@ -102,5 +102,31 @@
     return reproduce(before);
   }
   function refuse(state,index,declined=true){validate(state);buyer(index);if(typeof declined!=='boolean')throw new TypeError('Expected a boolean');const s=copy(state);s.refused[index]=declined;return s;}
-  return Object.freeze({MAX,INITIAL,BUYERS,HUNTER_REWARD,HUNTER_COST,BIRTH_RATE,RECRUIT_COST:HUNTER_COST,initialState,trade,recruitCount,fundMarket,resolveHunter,marketWave,reproduce,recover,refuse,hunterReward,canHunt});
+  // The epilogue is an isolated counterfactual. Each choice uses the same survivors,
+  // an empty market, one buyer and the same length of time.
+  function giftTrial(population, wildlife){
+    if(!Number.isInteger(population)||population<0||population>INITIAL)throw new RangeError('Invalid starting population');
+    const state=initialState(),missing=INITIAL-population;
+    Object.assign(state,{population,totalCaptured:missing,received:[missing,0,0],refused:[false,true,true]});
+    const first=marketWave(state,wildlife?400:0,0,0);
+    let last=first.state;
+    for(let i=1;i<12;i++)last=reproduce(last).state;
+    return {start:population,paid:first.fundedBalance,captured:first.state.totalCaptured-missing,
+      born:last.totalBorn,remaining:last.population,rounds:12,market:last.marketBalance};
+  }
+  function demandTrend(){
+    const samples=[];
+    for(const stop of [false,true]){
+      let current=initialState();
+      const row=[current.population];
+      for(let i=0;i<120;i++){
+        if(stop&&i===24)current=fundMarket(current,500).fundedState;
+        current=marketWave(current,stop&&i>=24?0:500,500,i).state;
+        if([23,39,63,89,119].includes(i))row.push(current.population);
+      }
+      samples.push(row);
+    }
+    return {rounds:[0,24,40,64,90,120],keep:samples[0],stop:samples[1]};
+  }
+  return Object.freeze({giftTrial,demandTrend,MAX,INITIAL,BUYERS,HUNTER_REWARD,HUNTER_COST,BIRTH_RATE,RECRUIT_COST:HUNTER_COST,initialState,trade,recruitCount,fundMarket,resolveHunter,marketWave,reproduce,recover,refuse,hunterReward,canHunt});
 });

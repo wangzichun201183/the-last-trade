@@ -891,23 +891,24 @@
       deposit.funded=false;
       let from=deposit.from,background=null;
       if(!visible){
-        background=document.createElement('span');background.className='trade-background-buyer';background.innerHTML=Art.character('buyer');
+        background=document.createElement('span');background.className='trade-background-buyer intro-guest';background.innerHTML=Art.character('buyer')+'<span class="guest-coin">'+Art.coin()+'</span>';(batch.guests ||= []).push(background);
         const position={x:this.stage.clientWidth*.91,y:this.stage.clientHeight*(deposit.index===1?.22:.80)};
         background.style.transform=pose(position.x,position.y);this.feedbackLayer.append(background);
-        from={x:position.x-8,y:position.y};
-        if(!await this._animate(background,[{opacity:0},{opacity:.66}],180)||this.pending!==batch)return false;
+        from={x:position.x-Math.min(30,this.stage.clientWidth*.032),y:position.y};
+        if(!await this._animate(background,[{opacity:0,transform:pose(position.x+this.stage.clientWidth*.16,position.y)},{opacity:1,transform:pose(position.x,position.y)}],420)||this.pending!==batch)return false;
       }else{
         from=from||this._coinHome(deposit.buyerIndex);this.coins[deposit.buyerIndex].style.opacity='0';this.buyers[deposit.buyerIndex].classList.add('is-trading');
       }
+      if(background){if(!await this._wait(260)||this.pending!==batch)return false;const token=background.querySelector('.guest-coin');if(token)token.hidden=true;}
       this._phase(deposit,this.options.intro&&deposit.index>0?'accumulating':'funding');
       while(batch.paid[deposit.buyerIndex]<this._fundingTarget(batch,deposit.buyerIndex)){
         const priceAtLaunch=batch.livePrice,added=Math.min(100,this._fundingTarget(batch,deposit.buyerIndex)-batch.paid[deposit.buyerIndex]),coin=document.createElement('span');coin.className='trade-payment';coin.innerHTML=Art.coin();this.feedbackLayer.append(coin);deposit.inFlight=added;deposit.inFlightPrice=priceAtLaunch;
-        if(!await this._animate(coin,[{transform:pose(from.x,from.y),opacity:1},{transform:pose(pool.x,pool.y,.72),opacity:1}],this.options.intro?310:190)||this.pending!==batch)return false;
+        if(!await this._animate(coin,[{transform:pose(from.x,from.y),opacity:1},{transform:pose(pool.x,pool.y,.72),opacity:1}],this.options.intro?475:190)||this.pending!==batch)return false;
         coin.remove();batch.paid[deposit.buyerIndex]+=added;batch.state.marketBalance+=added;if(added>0)batch.state.marketPrice=priceAtLaunch;deposit.inFlight=0;this._rememberPrice(batch,priceAtLaunch);this._setPoolFunds(this.poolFunds+added);
         this._publish({...batch.before,marketBalance:this.poolFunds,marketPrice:batch.state.marketPrice});
       }
       deposit.funded=true;
-      if(background){await this._animate(background,[{opacity:.66},{opacity:0}],200);background.remove();}
+      if(background){background.classList.add('has-paid');if(!await this._wait(420)||this.pending!==batch)return false;}
       return this.pending===batch;
     }
     async _accumulateMarket(batch) {
@@ -923,7 +924,12 @@
       }
       this._setPoolFunds(batch.state.marketBalance);this.market.classList.remove('is-funding');
       this._phase(batch,'funded');this._publish({...batch.before,marketBalance:batch.state.marketBalance,marketPrice:batch.state.marketPrice});
-      return await this._wait(this.options.intro?360:150)&&this.pending===batch;
+      if(batch.guests?.length){
+        if(!await this._wait(490)||this.pending!==batch)return false;
+        await Promise.all(batch.guests.map(el=>this._animate(el,[{opacity:1},{opacity:0}],270)));
+        batch.guests.forEach(el=>el.remove());
+      }
+      return this.pending===batch&&await this._wait(this.options.intro?260:150);
     }
     async _recruitHunters(batch) {
       while(this.pending===batch){

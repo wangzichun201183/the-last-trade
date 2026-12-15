@@ -41,22 +41,12 @@ Interaction inspiration: Nicky Case's [The Evolution of Trust](https://ncase.me/
 
 Fonts are subsets of LXGW WenKai under the SIL Open Font License 1.1; see `fonts/OFL.txt` and `fonts/NOTICE.txt`. Artwork is retained from the supplied project materials. No additional license for project code or artwork is granted by this README.
 
-GitHub Pages export prepared on 2026-12-14 from the existing published website source.
+## CodeFest edition · 15 December 2026
 
-## Experience update · 2026-12-14
+The story addresses SDG target 15.7. Three buyers add 100 coins each to a common market before the first poacher arrives. The price and enforcement comparisons each cover six rounds. The separate stress test starts with 40 animals.
 
-The main story follows a purchase, a controlled price comparison, an enforcement comparison, a maximum-offer and maximum-enforcement scenario, an earlier stop-buying branch, two real-world evidence panels, and a final choice. The enforcement comparison reuses a valid earlier baseline. Free experiments and further evidence remain optional. Stopping earlier is part of the main story and compares two choices from the same saved state over 40 rounds. Saved comparison results can be reopened without rerunning and stay visible until the reader closes them or continues. Preview never changes wildlife; settings stay locked during a run. Model assumptions are distinguished from empirical sources.
+The stop-buying experiment saves the state immediately after the round 25 deposits. Both paths begin with 30 animals and 1,500 coins. At the end of round 64, 18 remain with continued demand and 36 with no further deposits. The optional chart in lesson.js follows the same paths through round 120. See trade-model.js for the arithmetic and the assumptions.
 
-Real user testing is pending. [Bilingual five-person test kit](https://wangzichun201183.github.io/the-last-trade/user-test.html) · [Blank anonymous results sheet](./user-test-results.csv). Automated checks do not substitute for participant feedback.
+[Try both gifts](https://wangzichun201183.github.io/the-last-trade/#choice). Each trial resets the market, keeps the same starting population and runs for 12 rounds. Choosing the wildlife souvenir introduces a single offer of 400. Choosing the card adds nothing to the wildlife market. This is a separate short experiment, not another year in the main story.
 
-## 2026-12-14 及时停止购买
-
-主线加入明确标注的早期分支：从第 25 轮投入后的同一存档开始，保留 30 个生命、1500 示意币、过去损失和繁殖进度。监管同为 500，分别模拟继续购买与停止新增购买，各 40 轮。默认规则下留下 18 与 36 个生命；停止购买后仍有一次旧资金支持的捕猎，之后新增 7 个生命，余额 300 不足以支付下一次捕猎。原灭绝时间线不被复活。动画与跳过使用相同规则。
-
-现实证据页的可选假设检查由同一引擎计算：出价与监管均为 500，初始 40 个生命，120 轮，拦截上限分别为 85%、95%、100% 时留下 0、33、40 个生命。100% 仅是理想边界，所有参数未经现实数据拟合，不是现实预测。
-
-测试任务与空白记录增加早期存档、旧资金、复活误解及假设敏感性检查。真实用户测试仍待开展，不声称已验证观众理解。
-
-
-结尾补充：停止购买的对比现在支持主动回看、收起和 Escape 关闭，不重跑模拟。中央时间线标明第 25 轮共同起点、第 64 轮比较终点、各运行 40 轮；若此前已看到灭绝，也会标出那次归零的实际轮次。自动流程去掉不买拖放框，金币直接收回买家身边并消失。
-
+The site runs locally in the browser. ChatGPT and Codex assisted with development. Neither a live AI service nor a user account is required to play. Real visitor outcomes have not been measured.

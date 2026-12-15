@@ -15,7 +15,7 @@
   const route=()=>routes[pageIndex],activePage=()=>pages[pageIndex];
   const copy=s=>({...s,received:[...s.received],refused:[...s.refused]});
   let narrationCue=null,instantResult=false,conclusionSerial=0,refusalConclusion=null,tradeConclusionRead=false,refusalFromPressure=false,labStarted=false;
-  let endingCompleted=false,endingPopulation=null,stopCheckpoint=null,stopTrial=null,pressureOutcome=null;
+  let endingCompleted=false,endingOutcome=null,endingPopulation=null,stopCheckpoint=null,stopTrial=null,pressureOutcome=null;
   const narrationSeen=new Map();
   // Keep the real range input: the ink, arrows and value are visual affordances,
   // never an extra hit target or a second copy of the current value.
@@ -256,6 +256,7 @@
     scene.playWave(turn++,{fund:false,rapid:true});
   }
   // The same three drawings and props appear in the simulation.
+  window.TradeLesson?.install();
   const giftView=$('.gift-decision'),meetCast=$('[data-meet-cast]');
   if(giftView){
     $('.gift-drawing',giftView).innerHTML=window.GiftStory.cover();
@@ -623,11 +624,11 @@
   }
   function endingArt(){
     endingPopulation??=state.population;
-    window.EndingChoice?.mount({root:$('#ending-art'),population:endingPopulation,completed:endingCompleted,onChoose:()=>clearNarration(),onComplete:()=>{
-      endingCompleted=true;$('#ending-title').textContent=T('A different gift','另一份礼物');
-      if(route()==='choice')narrate($('.ending-main'),T('Refuse illegal wildlife products to cut funding for poaching.','拒买非法野生动物制品，让偷猎无利可图。'),'beat');
+    window.EndingChoice?.mount({root:$('#ending-art'),population:endingPopulation,completed:endingCompleted,previousOutcome:endingOutcome,onRetry:()=>{clearNarration(true);endingCompleted=false;endingOutcome=null;endingArt();document.querySelector('.ending-choice-action')?.focus({preventScroll:true});},onChoose:()=>clearNarration(true),onComplete:(outcome)=>{
+      endingCompleted=true;endingOutcome=outcome;$('#ending-title').textContent=outcome?.wildlife?T('The cost of a souvenir','纪念品的代价'):T('A different gift','另一份礼物');
+      if(route()==='choice')narrate($('.ending-main'),outcome?.wildlife?T('The purchase paid for another catch.','这笔钱又资助了一次偷猎。'):T('Refuse illegal wildlife products to cut funding for poaching.','拒买非法野生动物制品，让偷猎无利可图。'),'beat');
     }});
-    $('#ending-title').textContent=endingCompleted?T('A different gift','另一份礼物'):T('One last choice','最后一个选择');
+    $('#ending-title').textContent=endingCompleted?(endingOutcome?.wildlife?T('The cost of a souvenir','纪念品的代价'):T('A different gift','另一份礼物')):T('One last choice','最后一个选择');
   }
   function navigatePage(index){
     if(navigationPending||!Number.isInteger(index)||index<0||index>=pages.length)return;
@@ -668,7 +669,7 @@
     if(next==='choice'&&!endingCompleted&&state.population===0)endingPopulation=0;
     if(next==='start'){
       if(giftView){giftView.hidden=true;delete pages[0].dataset.gift;}
-      smallSettings={price:100,regulation:0};endingCompleted=false;endingPopulation=null;stopCheckpoint=null;pressureOutcome=null;
+      smallSettings={price:100,regulation:0};endingCompleted=false;endingOutcome=null;endingPopulation=null;stopCheckpoint=null;pressureOutcome=null;
     }
     if(next==='small')freshWorld(smallSettings.price,0);
     if(isComparison(next))freshWorld(price,next==='price'?0:regulation);
@@ -713,7 +714,7 @@
     history.replaceState(null,'','#'+routes[index]);transitioning=false;window.SketchMotion?.enter(activePage());stats();
     if(isComparison(next))comparisonPrompt();
     if(next==='trade')narrate($('[data-origin-caption]'),T('Drag the coin into the bowl.','把金币拖进碗里。'),'action',{aim:'coin'});
-    if(next==='lab')narrate($('[data-lab-caption]'),labRestart?T('Start again with 40 animals.','重新从 40 个生命开始。'):T('Drag either dot to change the outcome.','拖动任一圆点，看看结果。'),labRestart?'beat':'action',{aim:labRestart?null:'slider'});
+    if(next==='lab')narrate($('[data-lab-caption]'),labRestart?T('Start again with 40 animals.','重新从 40 个生命开始。'):T('Drag either dot. Gold for price, blue for enforcement.','拖动金色圆点调价格，蓝色圆点调监管。'),labRestart?'beat':'action',{aim:labRestart?null:'slider'});
     if(next==='pressure')narrate($('[data-pressure-caption]'),T('Can maximum enforcement keep up with the highest price?','出价一直这么高，监管拉满就够了吗？'),'beat');
     if(next==='refuse'){
       narrate($('[data-refusal-caption]'),T('What if we stop earlier?','如果更早停止购买呢？'),'result',{manual:true,lead:true,

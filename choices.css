@@ -1,0 +1,54 @@
+/* Shared paper-and-ink treatment for the two choices and optional model notes. */
+.page.gift-cover .sdg-line{font:inherit;font-size:clamp(1rem,2.2vw,1.38rem);line-height:1.3;color:#266c46;margin:.25rem auto 1.1rem;text-align:center}
+.page .goal-note{max-width:35em;margin:1.2rem auto 2rem;padding:0 1rem;text-align:center;font-size:clamp(1rem,2.25vw,1.38rem);color:#286b47}
+.trade-background-buyer.intro-guest{opacity:1;width:clamp(33px,5vw,66px);height:auto;aspect-ratio:120/130;z-index:4}
+.guest-coin{position:absolute;top:24%;left:-27%;width:48%;height:auto}
+.guest-coin svg{width:100%;height:auto}
+.rule-notes{display:block;text-align:left;font-size:clamp(1rem,2vw,1.19rem);line-height:1.55;color:#25372e;max-width:43rem;margin:1rem auto}
+.rule-notes h3{font-size:1.36em;margin:1.25em auto .45em;text-align:center}
+.rule-notes p{margin:.7em auto;font-size:inherit}
+.rule-notes .trend-ink{display:block;width:100%;height:auto;max-height:260px;margin:.4em auto}
+.page .rule-notes table{table-layout:auto;border-collapse:collapse;width:100%;text-align:center;font-size:clamp(.88rem,2.5vw,1.12rem)}
+.page .rule-notes :is(td,th){padding:.45em .16em;text-align:center;white-space:nowrap;border-bottom:1px solid #ccd8cf}
+.rule-notes caption{padding-bottom:.4em}
+.rule-notes tbody tr:first-child{color:#a23829}
+.rule-notes tbody tr:last-child{color:#247047}
+.ending #ending-art.ending-choice-root{width:min(100%,900px);height:clamp(510px,89svh,740px);margin:0 auto;overflow:hidden}
+.ending-choice-shopping{height:41%;top:0}
+.ending .ending-freedom{top:61%;height:37%;bottom:auto}
+.ending .gift-fork,.ending .choice-account{position:absolute;inset:42% 0 auto;display:flex;justify-content:center;align-items:center;gap:clamp(.8rem,3vw,2.4rem);margin:0;z-index:5;padding:4px 10px}
+.ending .gift-fork .ending-choice-action{position:relative;inset:auto;transform:rotate(-.45deg);width:auto;white-space:normal;max-width:47%;font-size:clamp(1.12rem,2.4vw,1.75rem);line-height:1.2;padding:.62em .94em;min-height:52px}
+.ending .gift-fork .ending-choice-action:hover:not(:disabled){transform:translateY(-3px) rotate(.5deg)}
+.ending .gift-fork .ending-choice-action:active:not(:disabled){transform:translateY(1px)}
+.ending .gift-fork .ending-choice-action:disabled{opacity:.5}
+.ending #ending-art [hidden]{display:none!important}
+.ending .choice-account{top:6%;flex-direction:column;gap:.6em;text-align:center}
+.ending .choice-account p{font-size:clamp(1.05rem,2.35vw,1.55rem);line-height:1.4;margin:0 auto;color:#245636}
+.ending .choice-account .choose-again{margin:4px auto;font-size:clamp(1rem,2.1vw,1.36rem)}
+.ending[data-ending-state="complete"] #ending-art.ending-choice-root{height:clamp(390px,68svh,580px)}
+.ending[data-ending-state="complete"] .ending-freedom{top:37%;height:59%;bottom:auto}
+.ending .final-actor{position:absolute;display:block;top:0;left:0;width:clamp(40px,7vw,67px);pointer-events:none;line-height:0;z-index:6}
+.ending .final-actor>svg{width:100%;height:auto;overflow:visible}
+.ending .last-market{top:45%;left:50%;width:clamp(67px,10vw,96px);transform:translate(-50%,-50%);opacity:.28}
+.ending .last-market.funded{opacity:1}
+.ending .last-market b{display:block;text-align:center;font-size:1.15rem;color:#86500c;line-height:1}
+.ending .last-coin,.ending .last-parcel{width:clamp(32px,4vw,45px);z-index:7}
+.ending .last-net{width:clamp(49px,6vw,72px);z-index:7}
+.ending .new-child .trade-life-figure{transform:scale(.8)}
+.ending .new-child .trade-life-figure:before{content:"+";position:absolute;top:-8px;right:-6px;color:#247046;font-size:22px;font-weight:700}
+@media(max-width:610px){
+ .ending #ending-art.ending-choice-root{height:clamp(540px,89svh,780px)}
+ .ending .ending-choice-shopping{left:-4%;top:2%;width:108%;height:35%}
+ .ending .gift-fork{top:37%;gap:9px;padding:4px 1px}
+ .ending .gift-fork .ending-choice-action{font-size:clamp(1rem,4.8vw,1.24rem);padding:.65em .52em}
+ .ending .ending-freedom{top:57%;height:41%}
+ .ending .ending-freedom .trade-life-cell{width:26px;height:29px}
+ .page.gift-cover .sdg-line{margin-bottom:.55rem}
+ .ending[data-ending-state="complete"] .choice-account{top:1.5%}
+ .ending[data-ending-state="complete"] .ending-freedom{top:36%;height:62%}
+}
+@media(max-height:500px) and (min-width:601px){
+ .page.ending #ending-art.ending-choice-root{height:450px}
+ .ending .gift-fork{top:39%}
+ .page.gift-cover .sdg-line{margin:0 auto}
+}

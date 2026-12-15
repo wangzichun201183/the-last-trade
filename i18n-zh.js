@@ -222,4 +222,8 @@
   "Download blank results sheet": "下载空白结果表",
   "The required story contains one purchase, one two-run price comparison, and a final choice. Further experiments and evidence are optional. Each comparison uses the same initial population, starting positions, rules and six-round duration; only the selected factor changes. Preview does not alter saved results. Both slider settings stay locked during a run.": "必经故事只有一次购买、一次由两组实验构成的价格对比，以及最后的选择。其他实验和证据可自由探索。每次对比使用相同初始生命数量、起始位置、规则和六轮时长，只改变所选因素。预览不改写已保存结果，运行中锁定滑条参数。",
   "But it comes from a poached wild animal.": "但它来自一只遭到偷猎的野生动物。"
+,
+"SDG 15 · Life on Land":"可持续发展目标 15 · 陆地生物",
+"UN Target 15.7 calls for action against poaching and the demand for illegal wildlife products.":"联合国目标 15.7 呼吁打击偷猎，减少对非法野生动物制品的需求。",
+"How does this model work?":"模拟是怎么算的？"
 });})();
