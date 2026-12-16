@@ -272,6 +272,21 @@
   window.TradeLesson?.install();
   const giftView=$('.gift-decision'),meetCast=$('[data-meet-cast]');
   if(giftView){
+    const context=document.createElement('span');
+    context.className='opening-context';
+    context.textContent=T('Forty animals live in the wild. How could one gift change their lives?','故事开始时，野外有 40 只动物。一份礼物会改变什么？');
+    $('.sdg-line',pages[0]).appendChild(context);
+    const roles=[
+      T('She wants to buy a gift.','她想买一份礼物。'),
+      T('He catches animals for money.','他靠捕猎动物赚钱。'),
+      T('It roams free in the wild.','它在野外自由生活。')
+    ];
+    $$('.story-cast figcaption',pages[0]).forEach((caption,i)=>{
+      const description=document.createElement('span');
+      description.className='role-intro';description.textContent=roles[i];
+      caption.appendChild(description);
+    });
+    $('.cover-question',giftView).textContent=T('She finds a souvenir made from a wild animal.','她看中了一件用野生动物制成的纪念品。');
     $('.gift-drawing',giftView).innerHTML=window.GiftStory.cover();
     meetCast.addEventListener('click',()=>{
       if(route()!=='start'||transitioning||!giftView.hidden)return;
