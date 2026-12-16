@@ -525,3 +525,15 @@ html:lang(zh-CN) .rhino-fact>span{display:block}
  .gift-cover:not([data-gift]) .story-cast figure:nth-child(2){animation-delay:.8s}
  .gift-cover:not([data-gift]) .story-cast figure:nth-child(3){animation-delay:1.15s}
 }
+
+/* Reader-controlled narration, using the same ink button as the cover. */
+.page .scene-narration .narration-advance,.page .reality-fact .fact-next{
+ display:block;position:relative;inset:auto;margin:22px auto 8px;width:fit-content;
+ font-size:clamp(19px,2vw,25px);line-height:1.25;pointer-events:auto;white-space:normal
+}
+.page .scene-narration:has(.narration-advance){max-height:calc(100svh - 26px);overflow-y:auto;box-sizing:border-box}
+.page .scene-narration[data-narration-state="leaving"] .narration-advance{pointer-events:none}
+.page .scene-narration[data-narration-kind="action"] .narration-advance{margin-top:14px;font-size:19px;padding:8px 21px;min-height:44px}
+.page .reality-fact .fact-next{margin-top:32px}
+.page .reality-fact:focus,.goal-note:focus{outline:none}
+@media(max-height:520px){.page .scene-narration .narration-advance{margin:10px auto 6px;min-height:44px;padding:7px 16px}}

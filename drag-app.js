@@ -150,6 +150,7 @@
   function clearNarration(reset=false){
     const cue=narrationCue;narrationCue=null;
     if(cue){
+      cue.advance?.remove();
       delete cue.page.dataset.reading;
       delete cue.page.dataset.leadIn;
       inkLayer.classList.remove('is-pointing');
@@ -172,9 +173,9 @@
       }else if(cue.node.dataset.narrationState==='visible'){
         cue.node.dataset.narrationState='leaving';inkLayer.classList.remove('is-pointing');cue.remaining=360;startNarrationTimer(cue);
       }else{
-        const returnFocus=document.activeElement===cue.node;
+        const returnFocus=document.activeElement===cue.node||document.activeElement===cue.advance;
         clearNarration();cue.onComplete?.();stats();scheduleAuto(180);
-        if(returnFocus){const next=$('.next-button',activePage()),target=next&&!next.hidden?next:$(`[data-parameter="${activePage().dataset.nextAction}"]`,activePage());target?.focus({preventScroll:true});}
+        if(returnFocus){const next=$('.next-button',activePage()),target=narrationCue?.advance||((next&&!next.hidden)?next:null)||$(`[data-parameter="${activePage().dataset.nextAction}"]`,activePage());target?.focus({preventScroll:true});}
       }
     },cue.remaining);
   }
@@ -217,6 +218,25 @@
     const readingDuration=Math.min(detailed?12000:9000,Math.max(detailed?9000:6000,readingLength*100));
     const cue=narrationCue={node,signature,manual:Boolean(options.manual),scene:scenes[route()],extinctionPage:kind==='extinction'?activePage():null,blocked:kind==='beat'||kind==='result'||kind==='extinction',pauseWithScene:kind==='extinction',onComplete:options.onComplete,onDismiss:options.onDismiss,timer:null,remaining:kind==='extinction'?650:(options.duration??readingDuration),started:0};
     cue.page=activePage();cue.aim=options.aim;
+    // Keep introductions in place until the reader is ready. If the scene
+    // already has an action, use it instead of adding a second Next button.
+    const instruction=options.aim==='slider'||options.aim==='coin';
+    if(!options.manual&&(kind==='beat'||instruction||
+      (kind==='result'&&['trade','price','guard','pressure'].includes(route())))){
+      const advance=document.createElement('button');
+      advance.type='button';advance.className='start-button narration-advance';
+      advance.textContent=instruction?T('Got it','明白了'):route()==='pressure'&&options.startTest?T('Start test','开始测试')
+        :route()==='choice'?T('Finish','完成'):T('Next','下一步');
+      cue.advance=advance;cue.manual=true;
+      advance.addEventListener('click',()=>{
+        if(narrationCue!==cue||transitioning||navigationPending||advance.disabled)return;
+        advance.disabled=true;cue.manual=false;node.dataset.narrationState='leaving';
+        inkLayer.classList.remove('is-pointing');
+        cue.remaining=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?0:360;
+        startNarrationTimer(cue);
+      });
+      node.appendChild(advance);
+    }
     cue.page.dataset.reading=options.aim||kind;
     if(kind==='result'&&text&&(!options.manual||!options.id))cue.page.dataset.leadIn='true';
     if(cue.aim)queueInk();
@@ -234,8 +254,8 @@
     const question=target==='guard'&&!guide.results.some(r=>r?.settings.flat().some(v=>v.price>0))
       ?T('How many animals survive without enforcement?','没有监管，野外能留下多少生命？'):questions[target];
     instantResult=false;
-    narrate(node,question,'beat',{id:'next-'+(++conclusionSerial),duration:Math.max(3600,question.length*72),
-      onComplete:()=>{introduced=target;}});
+    introduced=target;
+    narrate(node,question,'result',{id:'next-'+(++conclusionSerial),manual:true});
   }
   function showConclusion(node,conclusion){
     if(conclusion.read)return;
@@ -377,7 +397,7 @@
     centerNext(Boolean(route()!=='lab'&&next&&!next.hidden&&!next.closest('.page-navigation')?.hidden&&!busy&&(!narrationCue?.blocked||narrationCue.node.dataset.narrationKind==='result')));
     if(next&&['trade','price','guard','pressure'].includes(route())){
       const nav=next.closest('.page-navigation');
-      const waiting=narrationCue?.blocked&&!narrationCue.manual&&(route()==='trade'||guide?.done);
+      const waiting=narrationCue?.blocked&&(!narrationCue.manual||narrationCue.advance)&&(route()==='trade'||guide?.done);
       nav.hidden=Boolean(waiting||(route()==='trade'&&(busy||state.completed<1)));
       if(waiting)next.hidden=true;
       else if(route()==='trade')next.hidden=false;
@@ -786,7 +806,7 @@
       const note=$('[data-pressure-caption]');
       const showSettings=()=>{
           scenes.pressure.setParameters(price,regulation);
-          narrate(note,T('Offer 500 · Enforcement 500','出价 500 · 监管 500'),'beat',{duration:2300});
+          narrate(note,T('Offer 500 · Enforcement 500','出价 500 · 监管 500'),'beat',{startTest:true});
       };
       if(alreadyAsked)showSettings();
       else narrate(note,questions.pressure,'beat',{onComplete:showSettings});
@@ -897,6 +917,19 @@
   document.addEventListener('visibilitychange',()=>{syncNarrationTimer();if(document.hidden)stopAuto();else scheduleAuto(650);});
   window.addEventListener('blur',()=>{suspended=true;syncNarrationTimer();stopAuto();});window.addEventListener('focus',()=>{suspended=false;syncNarrationTimer();scheduleAuto(650);});
   const facts=$('.reality-facts');
+  const factPages=$$('.reality-fact',facts);
+  factPages.forEach((fact,i)=>{
+    const target=factPages[i+1]||$('.goal-note',facts.closest('.page'));
+    if(!target)return;
+    $('.scroll-ink',fact)?.remove();
+    const next=document.createElement('button');
+    next.type='button';next.className='start-button fact-next';next.textContent=T('Next','下一步');
+    next.addEventListener('click',()=>{
+      target.tabIndex=-1;target.focus({preventScroll:true});
+      target.scrollIntoView({block:'center',behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    });
+    fact.appendChild(next);
+  });
   let factFrame=null;
   function queueEvidenceReveal(){
     if(route()!=='evidence'||!facts.classList.contains('scroll-led')||factFrame!==null)return;
