@@ -291,11 +291,24 @@
   // The same three drawings and props appear in the simulation.
   window.TradeLesson?.install();
   const giftView=$('.gift-decision'),meetCast=$('[data-meet-cast]');
+  let resetCast;
   if(giftView){
     const context=document.createElement('span');
     context.className='opening-context';
     context.textContent=T('Forty animals live in the wild. How could one gift change their lives?','故事开始时，野外有 40 只动物。一份礼物会改变什么？');
-    $('.sdg-line',pages[0]).appendChild(context);
+    const cast=$('.story-cast',pages[0]);
+    const steps=[context,...$$('figure',cast)];
+    const giftLabel=meetCast.textContent;
+    cast.setAttribute('aria-live','polite');
+    cast.setAttribute('aria-atomic','true');
+    cast.appendChild(context);
+    let step=0;
+    function showCastStep(index){
+      step=index;
+      steps.forEach((item,i)=>{item.hidden=i!==step;});
+      meetCast.textContent=step===steps.length-1?giftLabel:T('Next','下一步');
+    }
+    resetCast=()=>showCastStep(0);
     const roles=[
       T('She wants to buy a gift.','她想买一份礼物。'),
       T('He catches animals for money.','他靠捕猎动物赚钱。'),
@@ -310,6 +323,7 @@
     $('.gift-drawing',giftView).innerHTML=window.GiftStory.cover();
     meetCast.addEventListener('click',()=>{
       if(route()!=='start'||transitioning||!giftView.hidden)return;
+      if(step<steps.length-1){showCastStep(step+1);return;}
       pages[0].dataset.gift='true';giftView.hidden=false;
       $('.cover-question',giftView).focus({preventScroll:true});
     });
@@ -754,7 +768,7 @@
     if(next==='lab'){freshWorld(labRestart?.price??100,labRestart?.regulation??0);labStarted=Boolean(labRestart);}
     if(next==='choice'&&!endingCompleted&&state.population===0)endingPopulation=0;
     if(next==='start'){
-      if(giftView){giftView.hidden=true;delete pages[0].dataset.gift;}
+      if(giftView){giftView.hidden=true;delete pages[0].dataset.gift;resetCast();}
       smallSettings={price:100,regulation:0};endingCompleted=false;endingOutcome=null;endingPopulation=null;stopCheckpoint=null;pressureOutcome=null;
     }
     if(next==='small')freshWorld(smallSettings.price,0);
